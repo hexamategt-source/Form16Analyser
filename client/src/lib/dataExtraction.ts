@@ -59,6 +59,7 @@ export function parseFinancialData(text: string): ExtractedData {
 
   return {
     grossSalary: extractAmount(patterns.grossSalary),
+    basicSalary: 0, // Will be manually entered for NPS calculations
     tdsDeducted: extractAmount(patterns.tdsDeducted),
     section80CDeductions: extractAmount(patterns.section80C),
     standardDeduction: extractAmount(patterns.standardDeduction) || 50000, // Default standard deduction

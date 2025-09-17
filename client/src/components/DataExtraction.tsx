@@ -56,6 +56,19 @@ export function DataExtraction({ extractedText, extractedData, onDataChange }: D
                 data-testid="input-gross-salary"
               />
             </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="basicSalary" className="text-sm font-medium">Basic Salary</Label>
+              <Input
+                id="basicSalary"
+                type="text"
+                value={formatCurrency(extractedData.basicSalary)}
+                onChange={(e) => handleInputChange('basicSalary', e.target.value.replace(/[₹,]/g, ''))}
+                placeholder="Enter basic salary"
+                data-testid="input-basic-salary"
+              />
+              <p className="text-xs text-muted-foreground">Required for accurate employer NPS calculations</p>
+            </div>
             
             <div className="space-y-2">
               <Label htmlFor="tdsDeducted" className="text-sm font-medium">TDS Deducted</Label>

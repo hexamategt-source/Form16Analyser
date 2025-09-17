@@ -2,6 +2,7 @@ import { z } from "zod";
 
 export const extractedDataSchema = z.object({
   grossSalary: z.number().min(0),
+  basicSalary: z.number().min(0).default(0), // For NPS calculations
   tdsDeducted: z.number().min(0),
   section80CDeductions: z.number().min(0),
   standardDeduction: z.number().min(0),
@@ -14,6 +15,7 @@ export const additionalInputsSchema = z.object({
   homeLoanInterest: z.number().min(0).default(0),
   employeeNpsContributions: z.number().min(0).default(0), // Employee NPS 80CCD(1B)
   employerNpsContributions: z.number().min(0).default(0), // Employer NPS 80CCD(2)
+  employmentType: z.enum(['private', 'government']).default('private'), // For NPS cap calculation
   medicalInsurance: z.number().min(0).default(0),
   section80D: z.number().min(0).default(0),
   section80G: z.number().min(0).default(0),

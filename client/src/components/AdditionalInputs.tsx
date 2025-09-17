@@ -2,6 +2,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import type { AdditionalInputs } from '@shared/schema';
 
 interface AdditionalInputsProps {
@@ -79,6 +80,27 @@ export function AdditionalInputs({ inputs, onInputsChange, onCalculate }: Additi
               data-testid="input-employer-nps-contributions"
             />
             <p className="text-xs text-muted-foreground">Section 80CCD(2) - allowed in both regimes</p>
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="employmentType" className="text-sm font-medium">Employment Type</Label>
+            <Select
+              value={inputs.employmentType}
+              onValueChange={(value: 'private' | 'government') => 
+                onInputsChange({ ...inputs, employmentType: value })
+              }
+            >
+              <SelectTrigger data-testid="select-employment-type">
+                <SelectValue placeholder="Select employment type" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="private">Private Sector</SelectItem>
+                <SelectItem value="government">Government Sector</SelectItem>
+              </SelectContent>
+            </Select>
+            <p className="text-xs text-muted-foreground">
+              NPS Cap: Private 10%, Government 14% of basic salary
+            </p>
           </div>
 
           <div className="space-y-2">

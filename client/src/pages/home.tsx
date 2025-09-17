@@ -9,6 +9,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { calculateTax } from '@/lib/taxCalculation';
+import { extractedDataSchema } from '@shared/schema';
 import type { ExtractedData, AdditionalInputs as AdditionalInputsType, TaxCalculation as TaxCalculationType } from '@shared/schema';
 
 const steps = [
@@ -22,6 +23,7 @@ const steps = [
 // Sample data for demo mode
 const sampleData: ExtractedData = {
   grossSalary: 1200000,
+  basicSalary: 800000, // Sample basic salary for NPS calculations
   tdsDeducted: 120000,
   section80CDeductions: 100000,
   standardDeduction: 50000,
@@ -34,6 +36,7 @@ export default function Home() {
   const [extractedText, setExtractedText] = useState('');
   const [extractedData, setExtractedData] = useState<ExtractedData>({
     grossSalary: 0,
+    basicSalary: 0,
     tdsDeducted: 0,
     section80CDeductions: 0,
     standardDeduction: 50000,
@@ -45,6 +48,7 @@ export default function Home() {
     homeLoanInterest: 0,
     employeeNpsContributions: 0,
     employerNpsContributions: 0,
+    employmentType: 'private' as const,
     medicalInsurance: 0,
     section80D: 0,
     section80G: 0,
@@ -58,7 +62,9 @@ export default function Home() {
 
   const handleDataExtracted = (text: string, data: ExtractedData) => {
     setExtractedText(text);
-    setExtractedData(data);
+    // Ensure all required fields are present with proper defaults via schema parsing
+    const safeData = extractedDataSchema.parse(data);
+    setExtractedData(prev => ({ ...prev, ...safeData }));
     setCurrentStep(2);
     setError('');
   };

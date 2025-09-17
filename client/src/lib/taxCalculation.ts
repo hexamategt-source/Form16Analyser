@@ -45,12 +45,19 @@ function calculateOldRegimeTax(extractedData: ExtractedData, additionalInputs: A
     150000 // 80C limit
   );
   
+  // Calculate employer NPS cap based on employment type
+  // Private: 10%, Government: 14% of basic salary
+  // If basic salary is not provided, disable employer NPS deduction for safety
+  const npsRate = additionalInputs.employmentType === 'government' ? 0.14 : 0.10;
+  const employerNpsCap = extractedData.basicSalary > 0 ? extractedData.basicSalary * npsRate : 0;
+  const cappedEmployerNps = Math.min(additionalInputs.employerNpsContributions, employerNpsCap);
+  
   const totalDeductions = 
     extractedData.standardDeduction +
     total80C +
     additionalInputs.homeLoanInterest +
     Math.min(additionalInputs.employeeNpsContributions, 50000) + // 80CCD(1B) limit
-    additionalInputs.employerNpsContributions + // 80CCD(2) - typically capped at 10% of salary
+    cappedEmployerNps + // 80CCD(2) - capped at 10% of basic salary
     additionalInputs.medicalInsurance +
     additionalInputs.section80D +
     additionalInputs.section80G;
@@ -81,7 +88,12 @@ function calculateNewRegimeTax(extractedData: ExtractedData, additionalInputs: A
   
   // New regime has very limited deductions
   const standardDeduction = 50000; // Standard deduction available in new regime
-  const employerNPS = additionalInputs.employerNpsContributions; // Only employer NPS allowed in new regime
+  // Calculate employer NPS cap based on employment type
+  // Private: 10%, Government: 14% of basic salary  
+  // If basic salary is not provided, disable employer NPS deduction for safety
+  const npsRate = additionalInputs.employmentType === 'government' ? 0.14 : 0.10;
+  const employerNpsCap = extractedData.basicSalary > 0 ? extractedData.basicSalary * npsRate : 0;
+  const employerNPS = Math.min(additionalInputs.employerNpsContributions, employerNpsCap); // Only employer NPS allowed in new regime
   
   const taxableIncome = Math.max(0, totalIncome - standardDeduction - employerNPS);
   const taxPayable = calculateTaxFromSlabs(taxableIncome, NEW_REGIME_SLABS);
