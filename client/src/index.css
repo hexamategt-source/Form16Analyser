@@ -305,6 +305,112 @@
     @apply rounded-full px-4 py-2 text-sm font-semibold border;
     @apply transition-all duration-200 shadow-sm;
   }
+
+  /* Professional Chart Container Styling */
+  .chart-container-professional {
+    @apply relative rounded-2xl p-8;
+    background: linear-gradient(145deg, hsl(var(--card)) 0%, hsl(var(--muted) / 0.3) 100%);
+    border: 1px solid hsl(var(--border) / 0.8);
+    box-shadow: 
+      0 4px 6px -1px hsl(0 0% 0% / 0.03),
+      0 2px 4px -1px hsl(0 0% 0% / 0.02),
+      inset 0 1px 0 0 hsl(var(--border) / 0.2);
+    @apply transition-all duration-300 hover:shadow-lg;
+  }
+
+  .chart-container-elevated {
+    @apply chart-container-professional;
+    box-shadow: 
+      0 20px 25px -5px hsl(0 0% 0% / 0.08),
+      0 10px 10px -5px hsl(0 0% 0% / 0.04),
+      inset 0 1px 0 0 hsl(var(--primary) / 0.1),
+      0 0 0 1px hsl(var(--primary) / 0.05);
+    transform: translateY(-2px);
+  }
+
+  .chart-container-featured {
+    @apply chart-container-professional;
+    background: linear-gradient(145deg, 
+      hsl(var(--primary-light)) 0%, 
+      hsl(var(--card)) 50%, 
+      hsl(var(--muted) / 0.2) 100%);
+    border: 1px solid hsl(var(--primary) / 0.2);
+    box-shadow: 
+      0 25px 50px -12px hsl(var(--primary) / 0.15),
+      0 0 0 1px hsl(var(--primary) / 0.1),
+      inset 0 2px 4px 0 hsl(var(--primary-light));
+  }
+
+  .chart-inner-container {
+    @apply relative rounded-xl overflow-hidden;
+    background: linear-gradient(135deg, 
+      hsl(var(--background) / 0.95) 0%, 
+      hsl(var(--muted) / 0.2) 100%);
+    border: 1px solid hsl(var(--border) / 0.3);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  .chart-loading-container {
+    @apply absolute inset-0 flex items-center justify-center rounded-xl z-10;
+    background-color: hsl(var(--background) / 0.8);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+  }
+
+  .chart-loading-spinner {
+    @apply w-8 h-8 border-4 rounded-full;
+    border-color: hsl(var(--primary) / 0.2);
+    border-top-color: hsl(var(--primary));
+    animation: chartSpin 1s linear infinite;
+  }
+
+  .chart-header-professional {
+    @apply flex items-center justify-between mb-6;
+  }
+
+  .chart-title-container {
+    @apply flex items-center space-x-3;
+  }
+
+  .chart-icon-container {
+    @apply p-3 rounded-xl;
+    background: linear-gradient(135deg, hsl(var(--primary) / 0.1) 0%, hsl(var(--primary) / 0.05) 100%);
+    border: 1px solid hsl(var(--primary) / 0.1);
+    box-shadow: 0 2px 4px hsl(var(--primary) / 0.08);
+  }
+
+  .chart-title {
+    @apply text-xl font-semibold text-foreground tracking-tight;
+  }
+
+  .chart-subtitle {
+    @apply text-sm text-muted-foreground font-medium;
+  }
+
+  /* Dark mode chart enhancements */
+  .dark .chart-container-professional {
+    background: linear-gradient(145deg, hsl(var(--card)) 0%, hsl(var(--muted) / 0.2) 100%);
+    box-shadow: 
+      0 4px 6px -1px hsl(0 0% 0% / 0.1),
+      0 2px 4px -1px hsl(0 0% 0% / 0.06),
+      inset 0 1px 0 0 hsl(var(--border) / 0.1);
+  }
+
+  .dark .chart-container-elevated {
+    box-shadow: 
+      0 20px 25px -5px hsl(0 0% 0% / 0.25),
+      0 10px 10px -5px hsl(0 0% 0% / 0.1),
+      inset 0 1px 0 0 hsl(var(--primary) / 0.2),
+      0 0 0 1px hsl(var(--primary) / 0.1);
+  }
+
+  .dark .chart-inner-container {
+    background: linear-gradient(135deg, 
+      hsl(var(--background) / 0.8) 0%, 
+      hsl(var(--muted) / 0.1) 100%);
+    border: 1px solid hsl(var(--border) / 0.2);
+  }
 }
 
 @layer utilities {
@@ -367,6 +473,15 @@
   }
   60% {
     transform: translateY(-1px);
+  }
+}
+
+@keyframes chartSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
   }
 }
 

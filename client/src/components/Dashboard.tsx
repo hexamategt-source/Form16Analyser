@@ -1,7 +1,7 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
-import { BarChart3, PieChart, TrendingUp, Calculator } from 'lucide-react';
-import Chart from 'chart.js/auto';
+import { BarChart3, PieChart, TrendingUp, Calculator, Target, DollarSign } from 'lucide-react';
+import Chart, { ChartConfiguration, ChartTypeRegistry } from 'chart.js/auto';
 import type { TaxCalculation, ExtractedData, AdditionalInputs } from '@shared/schema';
 
 interface DashboardProps {
@@ -15,8 +15,11 @@ export function Dashboard({ calculation, extractedData, additionalInputs }: Dash
   const deductionBreakdownRef = useRef<HTMLCanvasElement>(null);
   const taxChartRef = useRef<Chart | null>(null);
   const deductionChartRef = useRef<Chart | null>(null);
+  const [chartsLoading, setChartsLoading] = useState(true);
 
   useEffect(() => {
+    setChartsLoading(true);
+
     // Clean up existing charts
     if (taxChartRef.current) {
       taxChartRef.current.destroy();
@@ -25,39 +28,146 @@ export function Dashboard({ calculation, extractedData, additionalInputs }: Dash
       deductionChartRef.current.destroy();
     }
 
-    // Tax Comparison Chart
+    // Helper function to create gradient
+    const createGradient = (ctx: CanvasRenderingContext2D, color1: string, color2: string, vertical = true) => {
+      const gradient = vertical 
+        ? ctx.createLinearGradient(0, 0, 0, 400)
+        : ctx.createLinearGradient(0, 0, 400, 0);
+      gradient.addColorStop(0, color1);
+      gradient.addColorStop(1, color2);
+      return gradient;
+    };
+
+    // Professional Tax Comparison Chart
     if (taxComparisonRef.current) {
       const ctx = taxComparisonRef.current.getContext('2d');
       if (ctx) {
+        // Determine which regime is better for gradient colors
+        const isOldRegimeBetter = calculation.recommendedRegime === 'old';
+        const oldTax = calculation.oldRegime.taxPayable;
+        const newTax = calculation.newRegime.taxPayable;
+        
+        // Create professional gradients
+        const oldRegimeGradient = createGradient(
+          ctx,
+          isOldRegimeBetter ? 'rgba(34, 197, 94, 0.8)' : 'rgba(239, 68, 68, 0.8)',
+          isOldRegimeBetter ? 'rgba(34, 197, 94, 0.2)' : 'rgba(239, 68, 68, 0.2)'
+        );
+        
+        const newRegimeGradient = createGradient(
+          ctx,
+          !isOldRegimeBetter ? 'rgba(34, 197, 94, 0.8)' : 'rgba(239, 68, 68, 0.8)',
+          !isOldRegimeBetter ? 'rgba(34, 197, 94, 0.2)' : 'rgba(239, 68, 68, 0.2)'
+        );
+
         taxChartRef.current = new Chart(ctx, {
           type: 'bar',
           data: {
-            labels: ['Old Regime', 'New Regime'],
+            labels: ['Old Tax Regime', 'New Tax Regime'],
             datasets: [{
-              label: 'Tax Payable (₹)',
-              data: [calculation.oldRegime.taxPayable, calculation.newRegime.taxPayable],
-              backgroundColor: [
-                'hsl(var(--success))', // Success green for old regime
-                'hsl(var(--destructive))' // Destructive red for new regime
+              label: 'Tax Payable',
+              data: [oldTax, newTax],
+              backgroundColor: [oldRegimeGradient, newRegimeGradient],
+              borderColor: [
+                isOldRegimeBetter ? 'rgba(34, 197, 94, 1)' : 'rgba(239, 68, 68, 1)',
+                !isOldRegimeBetter ? 'rgba(34, 197, 94, 1)' : 'rgba(239, 68, 68, 1)'
               ],
-              borderWidth: 0,
-              borderRadius: 8
+              borderWidth: 2,
+              borderRadius: 12,
+              borderSkipped: false,
+              hoverBorderWidth: 3,
+              hoverBackgroundColor: [
+                isOldRegimeBetter ? 'rgba(34, 197, 94, 0.9)' : 'rgba(239, 68, 68, 0.9)',
+                !isOldRegimeBetter ? 'rgba(34, 197, 94, 0.9)' : 'rgba(239, 68, 68, 0.9)'
+              ]
             }]
           },
           options: {
             responsive: true,
             maintainAspectRatio: false,
+            animation: {
+              duration: 1200,
+              easing: 'easeOutQuart',
+              onComplete: () => setChartsLoading(false)
+            },
+            interaction: {
+              mode: 'index',
+              intersect: false,
+            },
             plugins: {
               legend: {
                 display: false
+              },
+              tooltip: {
+                enabled: true,
+                backgroundColor: 'rgba(15, 23, 42, 0.95)',
+                titleColor: 'rgba(255, 255, 255, 1)',
+                bodyColor: 'rgba(255, 255, 255, 0.9)',
+                borderColor: 'rgba(59, 130, 246, 0.5)',
+                borderWidth: 1,
+                cornerRadius: 12,
+                padding: 16,
+                titleFont: {
+                  size: 14,
+                  weight: 600
+                },
+                bodyFont: {
+                  size: 13,
+                  weight: 500
+                },
+                callbacks: {
+                  title: function(context) {
+                    return context[0].label;
+                  },
+                  label: function(context) {
+                    const value = context.parsed.y;
+                    const savings = Math.abs(oldTax - newTax);
+                    const percentage = ((savings / Math.max(oldTax, newTax)) * 100).toFixed(1);
+                    
+                    return [
+                      `Tax Amount: ₹${value.toLocaleString()}`,
+                      `Potential Savings: ₹${savings.toLocaleString()}`,
+                      `Difference: ${percentage}%`
+                    ];
+                  }
+                }
               }
             },
             scales: {
+              x: {
+                grid: {
+                  display: false
+                },
+                ticks: {
+                  color: 'rgba(100, 116, 139, 0.8)',
+                  font: {
+                    size: 12,
+                    weight: 600
+                  },
+                  padding: 10
+                },
+                border: {
+                  display: false
+                }
+              },
               y: {
                 beginAtZero: true,
+                grid: {
+                  color: 'rgba(100, 116, 139, 0.1)',
+                  lineWidth: 1
+                },
+                border: {
+                  display: false
+                },
                 ticks: {
+                  color: 'rgba(100, 116, 139, 0.8)',
+                  font: {
+                    size: 11,
+                    weight: 500
+                  },
+                  padding: 8,
                   callback: function(value: any) {
-                    return '₹' + Number(value).toLocaleString();
+                    return '₹' + (Number(value) / 1000).toFixed(0) + 'K';
                   }
                 }
               }
@@ -67,44 +177,127 @@ export function Dashboard({ calculation, extractedData, additionalInputs }: Dash
       }
     }
 
-    // Deduction Breakdown Chart
+    // Professional Deduction Breakdown Chart
     if (deductionBreakdownRef.current) {
       const ctx = deductionBreakdownRef.current.getContext('2d');
       if (ctx) {
         const deductionData = [
-          { label: '80C Investments', value: extractedData.section80CDeductions + additionalInputs.additional80C },
-          { label: 'Standard Deduction', value: extractedData.standardDeduction },
-          { label: 'Home Loan Interest', value: additionalInputs.homeLoanInterest },
-          { label: 'Employee NPS', value: additionalInputs.employeeNpsContributions },
-          { label: 'Employer NPS', value: additionalInputs.employerNpsContributions },
-          { label: 'Medical Insurance', value: additionalInputs.medicalInsurance },
-          { label: 'Other Deductions', value: additionalInputs.section80D + additionalInputs.section80G }
+          { label: '80C Investments', value: extractedData.section80CDeductions + additionalInputs.additional80C, icon: '💰' },
+          { label: 'Standard Deduction', value: extractedData.standardDeduction, icon: '📋' },
+          { label: 'Home Loan Interest', value: additionalInputs.homeLoanInterest, icon: '🏠' },
+          { label: 'Employee NPS', value: additionalInputs.employeeNpsContributions, icon: '👤' },
+          { label: 'Employer NPS', value: additionalInputs.employerNpsContributions, icon: '🏢' },
+          { label: 'Medical Insurance', value: additionalInputs.medicalInsurance, icon: '🏥' },
+          { label: 'Other Deductions', value: additionalInputs.section80D + additionalInputs.section80G, icon: '📊' }
         ].filter(item => item.value > 0);
 
         if (deductionData.length > 0) {
+          // Professional gradient colors for segments
+          const professionalColors = [
+            { bg: 'rgba(59, 130, 246, 0.8)', border: 'rgba(59, 130, 246, 1)' },
+            { bg: 'rgba(34, 197, 94, 0.8)', border: 'rgba(34, 197, 94, 1)' },
+            { bg: 'rgba(251, 191, 36, 0.8)', border: 'rgba(251, 191, 36, 1)' },
+            { bg: 'rgba(168, 85, 247, 0.8)', border: 'rgba(168, 85, 247, 1)' },
+            { bg: 'rgba(239, 68, 68, 0.8)', border: 'rgba(239, 68, 68, 1)' },
+            { bg: 'rgba(14, 165, 233, 0.8)', border: 'rgba(14, 165, 233, 1)' },
+            { bg: 'rgba(99, 102, 241, 0.8)', border: 'rgba(99, 102, 241, 1)' }
+          ].slice(0, deductionData.length);
+
           deductionChartRef.current = new Chart(ctx, {
             type: 'doughnut',
             data: {
               labels: deductionData.map(item => item.label),
               datasets: [{
                 data: deductionData.map(item => item.value),
-                backgroundColor: [
-                  'hsl(var(--chart-1))', // Primary blue
-                  'hsl(var(--chart-2))', // Success green
-                  'hsl(var(--chart-3))', // Warning orange
-                  'hsl(var(--chart-4))', // Purple
-                  'hsl(var(--chart-5))', // Pink
-                  'hsl(var(--primary))'  // Primary accent
-                ],
-                borderWidth: 0
+                backgroundColor: professionalColors.map(color => color.bg),
+                borderColor: professionalColors.map(color => color.border),
+                borderWidth: 2,
+                hoverBorderWidth: 4,
+                hoverOffset: 8,
+                spacing: 2
               }]
             },
             options: {
               responsive: true,
               maintainAspectRatio: false,
+              cutout: '65%',
+              animation: {
+                animateRotate: true,
+                animateScale: true,
+                duration: 1400,
+                easing: 'easeOutQuart'
+              },
+              interaction: {
+                mode: 'point',
+                intersect: true,
+              },
               plugins: {
                 legend: {
-                  position: 'bottom'
+                  position: 'bottom',
+                  align: 'center',
+                  labels: {
+                    usePointStyle: true,
+                    pointStyle: 'circle',
+                    padding: 20,
+                    font: {
+                      size: 12,
+                      weight: 600
+                    },
+                    color: 'rgba(71, 85, 105, 0.9)',
+                    generateLabels: function(chart) {
+                      const data = chart.data;
+                      if (data.labels!.length && data.datasets.length) {
+                        return (data.labels as string[]).map((label, i) => {
+                          const dataset = data.datasets[0];
+                          const value = dataset.data[i] as number;
+                          const percentage = ((value / dataset.data.reduce((a: number, b: any) => a + (b as number), 0)) * 100).toFixed(1);
+                          
+                          return {
+                            text: `${label} (${percentage}%)`,
+                            fillStyle: (dataset.backgroundColor as string[])[i],
+                            strokeStyle: (dataset.borderColor as string[])[i],
+                            lineWidth: 2,
+                            index: i
+                          };
+                        });
+                      }
+                      return [];
+                    }
+                  }
+                },
+                tooltip: {
+                  enabled: true,
+                  backgroundColor: 'rgba(15, 23, 42, 0.95)',
+                  titleColor: 'rgba(255, 255, 255, 1)',
+                  bodyColor: 'rgba(255, 255, 255, 0.9)',
+                  borderColor: 'rgba(59, 130, 246, 0.5)',
+                  borderWidth: 1,
+                  cornerRadius: 12,
+                  padding: 16,
+                  titleFont: {
+                    size: 14,
+                    weight: 600
+                  },
+                  bodyFont: {
+                    size: 13,
+                    weight: 500
+                  },
+                  callbacks: {
+                    title: function(context) {
+                      return deductionData[context[0].dataIndex].icon + ' ' + context[0].label;
+                    },
+                    label: function(context) {
+                      const value = context.parsed;
+                      const total = context.dataset.data.reduce((a: number, b: any) => a + (b as number), 0);
+                      const percentage = ((value / total) * 100).toFixed(1);
+                      
+                      return [
+                        `Amount: ₹${value.toLocaleString()}`,
+                        `Percentage: ${percentage}%`,
+                        `Tax Savings: ₹${(value * 0.3).toLocaleString()}`
+                      ];
+                    }
+                  }
                 }
               }
             }
@@ -217,39 +410,155 @@ export function Dashboard({ calculation, extractedData, additionalInputs }: Dash
         </div>
       </div>
 
-      {/* Charts Section */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      {/* Charts Section - Professional Layout */}
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-8">
         {/* Tax Comparison Chart */}
-        <div className="card-elevated animate-slide-up">
-          <div className="p-8">
-            <div className="flex items-center space-x-3 mb-6">
-              <div className="bg-primary/10 text-primary p-2 rounded-lg">
-                <BarChart3 className="w-6 h-6" />
+        <div className="chart-container-elevated animate-slide-up">
+          <div className="chart-header-professional">
+            <div className="chart-title-container">
+              <div className="chart-icon-container">
+                <BarChart3 className="w-6 h-6 text-primary" />
               </div>
-              <h3 className="text-xl font-semibold text-foreground">Tax Regime Comparison</h3>
+              <div>
+                <h3 className="chart-title">Tax Regime Comparison</h3>
+                <p className="chart-subtitle">Old vs New Regime Analysis</p>
+              </div>
             </div>
-            <div className="bg-gradient-to-br from-muted/30 to-muted/10 rounded-xl p-6 border border-border">
-              <div className="relative h-80">
-                <canvas ref={taxComparisonRef} data-testid="chart-tax-comparison"></canvas>
+            <div className="flex items-center space-x-2">
+              <div className="w-3 h-3 rounded-full bg-success animate-pulse" data-testid="status-indicator-tax"></div>
+              <span className="text-sm font-medium text-muted-foreground">Live Analysis</span>
+            </div>
+          </div>
+          
+          <div className="chart-inner-container">
+            <div className="relative h-80 p-6">
+              {chartsLoading && (
+                <div className="chart-loading-container" data-testid="chart-loading-tax">
+                  <div className="chart-loading-spinner"></div>
+                </div>
+              )}
+              <canvas 
+                ref={taxComparisonRef} 
+                data-testid="chart-tax-comparison"
+                className="transition-opacity duration-500"
+              ></canvas>
+            </div>
+            
+            {/* Professional Chart Footer */}
+            <div className="px-6 pb-4">
+              <div className="flex items-center justify-between text-xs text-muted-foreground">
+                <span>Tax amounts in INR</span>
+                <span>Hover for details</span>
               </div>
             </div>
           </div>
         </div>
 
         {/* Deduction Breakdown Chart */}
-        <div className="card-elevated animate-slide-up">
-          <div className="p-8">
-            <div className="flex items-center space-x-3 mb-6">
-              <div className="bg-success/10 text-success p-2 rounded-lg">
-                <PieChart className="w-6 h-6" />
+        <div className="chart-container-featured animate-slide-up">
+          <div className="chart-header-professional">
+            <div className="chart-title-container">
+              <div className="chart-icon-container bg-success/10 border-success/20">
+                <PieChart className="w-6 h-6 text-success" />
               </div>
-              <h3 className="text-xl font-semibold text-foreground">Deduction Breakdown</h3>
-            </div>
-            <div className="bg-gradient-to-br from-muted/30 to-muted/10 rounded-xl p-6 border border-border">
-              <div className="relative h-80">
-                <canvas ref={deductionBreakdownRef} data-testid="chart-deduction-breakdown"></canvas>
+              <div>
+                <h3 className="chart-title">Tax Deductions Portfolio</h3>
+                <p className="chart-subtitle">Comprehensive Deduction Analysis</p>
               </div>
             </div>
+            <div className="flex flex-col items-end">
+              <div className="flex items-center space-x-2">
+                <Target className="w-4 h-4 text-success" />
+                <span className="text-sm font-semibold text-success">Optimized</span>
+              </div>
+              <span className="text-xs text-muted-foreground mt-1">
+                {extractedData.section80CDeductions + additionalInputs.additional80C > 0 ? 'Active Savings' : 'Ready to Optimize'}
+              </span>
+            </div>
+          </div>
+          
+          <div className="chart-inner-container">
+            <div className="relative h-80 p-6">
+              {chartsLoading && (
+                <div className="chart-loading-container" data-testid="chart-loading-deduction">
+                  <div className="chart-loading-spinner"></div>
+                </div>
+              )}
+              <canvas 
+                ref={deductionBreakdownRef} 
+                data-testid="chart-deduction-breakdown"
+                className="transition-opacity duration-500"
+              ></canvas>
+            </div>
+            
+            {/* Professional Chart Footer */}
+            <div className="px-6 pb-4">
+              <div className="flex items-center justify-between text-xs text-muted-foreground">
+                <span>Total deductions: ₹{(extractedData.section80CDeductions + additionalInputs.additional80C + extractedData.standardDeduction + additionalInputs.homeLoanInterest + additionalInputs.employeeNpsContributions + additionalInputs.employerNpsContributions + additionalInputs.medicalInsurance + additionalInputs.section80D + additionalInputs.section80G).toLocaleString()}</span>
+                <span>Click segments for details</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Additional Professional Insights Section */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="chart-container-professional">
+          <div className="flex items-center space-x-3 mb-4">
+            <div className="chart-icon-container bg-warning/10 border-warning/20">
+              <DollarSign className="w-5 h-5 text-warning" />
+            </div>
+            <div>
+              <h4 className="text-lg font-semibold text-foreground">Savings Potential</h4>
+              <p className="text-sm text-muted-foreground">Tax optimization opportunity</p>
+            </div>
+          </div>
+          <div className="text-center py-4">
+            <p className="text-3xl font-bold text-warning">{formatCurrency(totalSavings)}</p>
+            <p className="text-sm text-muted-foreground mt-1">Maximum savings possible</p>
+          </div>
+        </div>
+
+        <div className="chart-container-professional">
+          <div className="flex items-center space-x-3 mb-4">
+            <div className="chart-icon-container bg-primary/10 border-primary/20">
+              <Calculator className="w-5 h-5 text-primary" />
+            </div>
+            <div>
+              <h4 className="text-lg font-semibold text-foreground">Effective Rate</h4>
+              <p className="text-sm text-muted-foreground">Optimal tax rate</p>
+            </div>
+          </div>
+          <div className="text-center py-4">
+            <p className="text-3xl font-bold text-primary">
+              {(((isOldRegimeBetter ? calculation.oldRegime.taxPayable : calculation.newRegime.taxPayable) / (extractedData.grossSalary * 12)) * 100).toFixed(1)}%
+            </p>
+            <p className="text-sm text-muted-foreground mt-1">Of total income</p>
+          </div>
+        </div>
+
+        <div className="chart-container-professional">
+          <div className="flex items-center space-x-3 mb-4">
+            <div className={`chart-icon-container ${(isOldRegimeBetter ? calculation.oldRegime.isRefund : calculation.newRegime.isRefund) 
+              ? 'bg-success/10 border-success/20' 
+              : 'bg-destructive/10 border-destructive/20'}`}>
+              <TrendingUp className={`w-5 h-5 ${(isOldRegimeBetter ? calculation.oldRegime.isRefund : calculation.newRegime.isRefund) 
+                ? 'text-success' : 'text-destructive'}`} />
+            </div>
+            <div>
+              <h4 className="text-lg font-semibold text-foreground">Net Position</h4>
+              <p className="text-sm text-muted-foreground">After TDS adjustment</p>
+            </div>
+          </div>
+          <div className="text-center py-4">
+            <p className={`text-3xl font-bold ${(isOldRegimeBetter ? calculation.oldRegime.isRefund : calculation.newRegime.isRefund) 
+              ? 'text-success' : 'text-destructive'}`}>
+              {formatCurrency(isOldRegimeBetter ? calculation.oldRegime.afterTDS : calculation.newRegime.afterTDS)}
+            </p>
+            <p className="text-sm text-muted-foreground mt-1">
+              {(isOldRegimeBetter ? calculation.oldRegime.isRefund : calculation.newRegime.isRefund) ? 'Expected refund' : 'Amount due'}
+            </p>
           </div>
         </div>
       </div>
