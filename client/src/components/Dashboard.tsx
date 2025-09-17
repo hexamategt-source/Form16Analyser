@@ -325,84 +325,85 @@ export function Dashboard({ calculation, extractedData, additionalInputs }: Dash
   const isOldRegimeBetter = calculation.recommendedRegime === 'old';
 
   return (
-    <div className="space-professional">
-      {/* Dashboard Header */}
-      <div className="card-professional animate-slide-up">
-        <div className="p-8">
-          <div className="flex items-center justify-between mb-6">
+    <div className="space-professional mobile-scroll-container">
+      {/* Dashboard Header - Mobile Optimized */}
+      <div className="card-professional mobile-slide-in mobile-performance-optimized">
+        <div className="card-spacing-mobile">
+          <div className="flex flex-col space-y-4 sm:flex-row sm:items-center sm:justify-between sm:space-y-0 mb-4 sm:mb-6">
             <div className="flex items-center space-x-3">
-              <div className="bg-primary/10 text-primary p-3 rounded-xl">
-                <BarChart3 className="w-8 h-8" />
+              <div className="bg-primary/10 text-primary p-2 sm:p-3 rounded-lg sm:rounded-xl touch-target">
+                <BarChart3 className="w-6 h-6 sm:w-8 sm:h-8" />
               </div>
-              <div>
-                <h2 className="text-3xl font-bold text-foreground">Tax Analysis Dashboard</h2>
-                <p className="text-muted-foreground font-medium">Comprehensive overview of your tax optimization</p>
+              <div className="flex-1 min-w-0">
+                <h2 className="heading-hero">Tax Analysis Dashboard</h2>
+                <p className="text-muted-foreground font-medium text-sm sm:text-base">Comprehensive overview of your tax optimization</p>
               </div>
             </div>
-            <div className={`status-badge ${isOldRegimeBetter ? 'status-success' : 'status-warning'}`}>
-              {formatCurrency(totalSavings)} Potential Savings
+            <div className={`status-badge self-start sm:self-auto ${isOldRegimeBetter ? 'status-success' : 'status-warning'}`}>
+              <span className="hidden sm:inline">{formatCurrency(totalSavings)} Potential Savings</span>
+              <span className="sm:hidden">Save {formatCurrency(totalSavings)}</span>
             </div>
           </div>
 
-          {/* Key Metrics Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            <div className="bg-gradient-to-br from-success/10 to-success/5 border border-success/20 rounded-xl p-6">
+          {/* Key Metrics Grid - Mobile Optimized */}
+          <div className="mobile-card-stack sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:gap-4 lg:gap-6">
+            <div className="bg-gradient-to-br from-success/10 to-success/5 border border-success/20 rounded-lg sm:rounded-xl p-4 sm:p-6 mobile-touch-feedback">
               <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-medium text-muted-foreground">Recommended Regime</p>
-                  <p className="text-2xl font-bold text-foreground capitalize">{calculation.recommendedRegime}</p>
+                <div className="flex-1 min-w-0">
+                  <p className="text-xs sm:text-sm font-medium text-muted-foreground">Recommended Regime</p>
+                  <p className="text-lg sm:text-2xl font-bold text-foreground capitalize break-words">{calculation.recommendedRegime}</p>
                 </div>
-                <div className="w-12 h-12 bg-success/20 rounded-xl flex items-center justify-center">
-                  <TrendingUp className="w-6 h-6 text-success" />
+                <div className="w-10 h-10 sm:w-12 sm:h-12 bg-success/20 rounded-lg sm:rounded-xl flex items-center justify-center flex-shrink-0">
+                  <TrendingUp className="w-5 h-5 sm:w-6 sm:h-6 text-success" />
                 </div>
               </div>
             </div>
 
-            <div className="bg-gradient-to-br from-primary/10 to-primary/5 border border-primary/20 rounded-xl p-6">
+            <div className="bg-gradient-to-br from-primary/10 to-primary/5 border border-primary/20 rounded-lg sm:rounded-xl p-4 sm:p-6 mobile-touch-feedback">
               <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-medium text-muted-foreground">Tax Payable (Optimal)</p>
-                  <p className="text-2xl font-bold text-foreground">
+                <div className="flex-1 min-w-0">
+                  <p className="text-xs sm:text-sm font-medium text-muted-foreground">Tax Payable (Optimal)</p>
+                  <p className="text-lg sm:text-2xl font-bold text-foreground break-all">
                     {formatCurrency(isOldRegimeBetter ? calculation.oldRegime.taxPayable : calculation.newRegime.taxPayable)}
                   </p>
                 </div>
-                <div className="w-12 h-12 bg-primary/20 rounded-xl flex items-center justify-center">
-                  <Calculator className="w-6 h-6 text-primary" />
+                <div className="w-10 h-10 sm:w-12 sm:h-12 bg-primary/20 rounded-lg sm:rounded-xl flex items-center justify-center flex-shrink-0">
+                  <Calculator className="w-5 h-5 sm:w-6 sm:h-6 text-primary" />
                 </div>
               </div>
             </div>
 
             <div className={`bg-gradient-to-br ${(isOldRegimeBetter ? calculation.oldRegime.isRefund : calculation.newRegime.isRefund) 
               ? 'from-success/10 to-success/5 border-success/20' 
-              : 'from-destructive/10 to-destructive/5 border-destructive/20'} border rounded-xl p-6`}>
+              : 'from-destructive/10 to-destructive/5 border-destructive/20'} border rounded-lg sm:rounded-xl p-4 sm:p-6 mobile-touch-feedback`}>
               <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-medium text-muted-foreground">
+                <div className="flex-1 min-w-0">
+                  <p className="text-xs sm:text-sm font-medium text-muted-foreground">
                     {(isOldRegimeBetter ? calculation.oldRegime.isRefund : calculation.newRegime.isRefund) ? 'Expected Refund' : 'Tax Due'}
                   </p>
-                  <p className={`text-2xl font-bold ${(isOldRegimeBetter ? calculation.oldRegime.isRefund : calculation.newRegime.isRefund) 
+                  <p className={`text-lg sm:text-2xl font-bold break-all ${(isOldRegimeBetter ? calculation.oldRegime.isRefund : calculation.newRegime.isRefund) 
                     ? 'text-success' : 'text-destructive'}`}>
                     {formatCurrency(isOldRegimeBetter ? calculation.oldRegime.afterTDS : calculation.newRegime.afterTDS)}
                   </p>
                 </div>
-                <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${(isOldRegimeBetter ? calculation.oldRegime.isRefund : calculation.newRegime.isRefund) 
+                <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-lg sm:rounded-xl flex items-center justify-center flex-shrink-0 ${(isOldRegimeBetter ? calculation.oldRegime.isRefund : calculation.newRegime.isRefund) 
                   ? 'bg-success/20' : 'bg-destructive/20'}`}>
-                  <TrendingUp className={`w-6 h-6 ${(isOldRegimeBetter ? calculation.oldRegime.isRefund : calculation.newRegime.isRefund) 
+                  <TrendingUp className={`w-5 h-5 sm:w-6 sm:h-6 ${(isOldRegimeBetter ? calculation.oldRegime.isRefund : calculation.newRegime.isRefund) 
                     ? 'text-success' : 'text-destructive'}`} />
                 </div>
               </div>
             </div>
 
-            <div className="bg-gradient-to-br from-warning/10 to-warning/5 border border-warning/20 rounded-xl p-6">
+            <div className="bg-gradient-to-br from-warning/10 to-warning/5 border border-warning/20 rounded-lg sm:rounded-xl p-4 sm:p-6 mobile-touch-feedback">
               <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-medium text-muted-foreground">Optimization Level</p>
-                  <p className="text-2xl font-bold text-foreground">
+                <div className="flex-1 min-w-0">
+                  <p className="text-xs sm:text-sm font-medium text-muted-foreground">Optimization Level</p>
+                  <p className="text-lg sm:text-2xl font-bold text-foreground">
                     {totalSavings > 50000 ? 'Excellent' : totalSavings > 20000 ? 'Good' : 'Fair'}
                   </p>
                 </div>
-                <div className="w-12 h-12 bg-warning/20 rounded-xl flex items-center justify-center">
-                  <BarChart3 className="w-6 h-6 text-warning" />
+                <div className="w-10 h-10 sm:w-12 sm:h-12 bg-warning/20 rounded-lg sm:rounded-xl flex items-center justify-center flex-shrink-0">
+                  <BarChart3 className="w-5 h-5 sm:w-6 sm:h-6 text-warning" />
                 </div>
               </div>
             </div>
@@ -410,28 +411,28 @@ export function Dashboard({ calculation, extractedData, additionalInputs }: Dash
         </div>
       </div>
 
-      {/* Charts Section - Professional Layout */}
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-8">
-        {/* Tax Comparison Chart */}
-        <div className="chart-container-elevated animate-slide-up">
+      {/* Charts Section - Mobile Optimized Layout */}
+      <div className="mobile-card-stack xl:grid xl:grid-cols-2 xl:gap-8">
+        {/* Tax Comparison Chart - Mobile Optimized */}
+        <div className="chart-container-elevated mobile-slide-in mobile-chart-container mobile-performance-optimized">
           <div className="chart-header-professional">
             <div className="chart-title-container">
-              <div className="chart-icon-container">
-                <BarChart3 className="w-6 h-6 text-primary" />
+              <div className="chart-icon-container touch-target">
+                <BarChart3 className="w-5 h-5 sm:w-6 sm:h-6 text-primary" />
               </div>
-              <div>
-                <h3 className="chart-title">Tax Regime Comparison</h3>
+              <div className="flex-1 min-w-0">
+                <h3 className="heading-subsection">Tax Regime Comparison</h3>
                 <p className="chart-subtitle">Old vs New Regime Analysis</p>
               </div>
             </div>
-            <div className="flex items-center space-x-2">
-              <div className="w-3 h-3 rounded-full bg-success animate-pulse animate-glow" data-testid="status-indicator-tax"></div>
-              <span className="text-sm font-medium text-muted-foreground">Live Analysis</span>
+            <div className="flex items-center space-x-2 flex-shrink-0">
+              <div className="w-2 h-2 sm:w-3 sm:h-3 rounded-full bg-success" data-testid="status-indicator-tax"></div>
+              <span className="text-xs sm:text-sm font-medium text-muted-foreground">Live</span>
             </div>
           </div>
           
           <div className="chart-inner-container">
-            <div className="relative h-80 p-6">
+            <div className="relative h-64 sm:h-80 p-3 sm:p-6">
               {chartsLoading && (
                 <div className="chart-loading-container" data-testid="chart-loading-tax">
                   <div className="chart-loading-spinner"></div>
@@ -444,41 +445,42 @@ export function Dashboard({ calculation, extractedData, additionalInputs }: Dash
               ></canvas>
             </div>
             
-            {/* Professional Chart Footer */}
-            <div className="px-6 pb-4">
-              <div className="flex items-center justify-between text-xs text-muted-foreground">
+            {/* Professional Chart Footer - Mobile Optimized */}
+            <div className="px-3 sm:px-6 pb-3 sm:pb-4">
+              <div className="flex flex-col space-y-1 sm:flex-row sm:items-center sm:justify-between sm:space-y-0 text-xs text-muted-foreground">
                 <span>Tax amounts in INR</span>
-                <span>Hover for details</span>
+                <span className="hidden sm:inline">Hover for details</span>
+                <span className="sm:hidden">Tap for details</span>
               </div>
             </div>
           </div>
         </div>
 
-        {/* Deduction Breakdown Chart */}
-        <div className="chart-container-featured animate-slide-up">
+        {/* Deduction Breakdown Chart - Mobile Optimized */}
+        <div className="chart-container-featured mobile-slide-in mobile-chart-container mobile-performance-optimized">
           <div className="chart-header-professional">
             <div className="chart-title-container">
-              <div className="chart-icon-container bg-success/10 border-success/20">
-                <PieChart className="w-6 h-6 text-success" />
+              <div className="chart-icon-container bg-success/10 border-success/20 touch-target">
+                <PieChart className="w-5 h-5 sm:w-6 sm:h-6 text-success" />
               </div>
-              <div>
-                <h3 className="chart-title">Tax Deductions Portfolio</h3>
+              <div className="flex-1 min-w-0">
+                <h3 className="heading-subsection">Tax Deductions Portfolio</h3>
                 <p className="chart-subtitle">Comprehensive Deduction Analysis</p>
               </div>
             </div>
-            <div className="flex flex-col items-end">
+            <div className="flex flex-col items-end flex-shrink-0">
               <div className="flex items-center space-x-2">
-                <Target className="w-4 h-4 text-success" />
-                <span className="text-sm font-semibold text-success">Optimized</span>
+                <Target className="w-3 h-3 sm:w-4 sm:h-4 text-success" />
+                <span className="text-xs sm:text-sm font-semibold text-success">Optimized</span>
               </div>
-              <span className="text-xs text-muted-foreground mt-1">
+              <span className="text-xs text-muted-foreground mt-1 text-right">
                 {extractedData.section80CDeductions + additionalInputs.additional80C > 0 ? 'Active Savings' : 'Ready to Optimize'}
               </span>
             </div>
           </div>
           
           <div className="chart-inner-container">
-            <div className="relative h-80 p-6">
+            <div className="relative h-64 sm:h-80 p-3 sm:p-6">
               {chartsLoading && (
                 <div className="chart-loading-container" data-testid="chart-loading-deduction">
                   <div className="chart-loading-spinner"></div>
@@ -491,72 +493,73 @@ export function Dashboard({ calculation, extractedData, additionalInputs }: Dash
               ></canvas>
             </div>
             
-            {/* Professional Chart Footer */}
-            <div className="px-6 pb-4">
-              <div className="flex items-center justify-between text-xs text-muted-foreground">
-                <span>Total deductions: ₹{(extractedData.section80CDeductions + additionalInputs.additional80C + extractedData.standardDeduction + additionalInputs.homeLoanInterest + additionalInputs.employeeNpsContributions + additionalInputs.employerNpsContributions + additionalInputs.medicalInsurance + additionalInputs.section80D + additionalInputs.section80G).toLocaleString()}</span>
-                <span>Click segments for details</span>
+            {/* Professional Chart Footer - Mobile Optimized */}
+            <div className="px-3 sm:px-6 pb-3 sm:pb-4">
+              <div className="flex flex-col space-y-2 sm:flex-row sm:items-center sm:justify-between sm:space-y-0 text-xs text-muted-foreground">
+                <span className="break-words">Total deductions: ₹{(extractedData.section80CDeductions + additionalInputs.additional80C + extractedData.standardDeduction + additionalInputs.homeLoanInterest + additionalInputs.employeeNpsContributions + additionalInputs.employerNpsContributions + additionalInputs.medicalInsurance + additionalInputs.section80D + additionalInputs.section80G).toLocaleString()}</span>
+                <span className="hidden sm:inline">Click segments for details</span>
+                <span className="sm:hidden">Tap segments for details</span>
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Additional Professional Insights Section */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="chart-container-professional animate-stagger-in hover:shadow-lg transition-all duration-300">
+      {/* Additional Professional Insights Section - Mobile Optimized */}
+      <div className="mobile-card-stack md:grid md:grid-cols-3 md:gap-6">
+        <div className="chart-container-professional mobile-slide-in mobile-touch-feedback mobile-performance-optimized">
           <div className="flex items-center space-x-3 mb-4">
-            <div className="chart-icon-container bg-warning/10 border-warning/20">
-              <DollarSign className="w-5 h-5 text-warning" />
+            <div className="chart-icon-container bg-warning/10 border-warning/20 touch-target">
+              <DollarSign className="w-4 h-4 sm:w-5 sm:h-5 text-warning" />
             </div>
-            <div>
-              <h4 className="text-lg font-semibold text-foreground">Savings Potential</h4>
-              <p className="text-sm text-muted-foreground">Tax optimization opportunity</p>
+            <div className="flex-1 min-w-0">
+              <h4 className="text-base sm:text-lg font-semibold text-foreground">Savings Potential</h4>
+              <p className="text-xs sm:text-sm text-muted-foreground">Tax optimization opportunity</p>
             </div>
           </div>
           <div className="text-center py-4">
-            <p className="text-3xl font-bold text-warning">{formatCurrency(totalSavings)}</p>
-            <p className="text-sm text-muted-foreground mt-1">Maximum savings possible</p>
+            <p className="text-2xl sm:text-3xl font-bold text-warning break-all">{formatCurrency(totalSavings)}</p>
+            <p className="text-xs sm:text-sm text-muted-foreground mt-1">Maximum savings possible</p>
           </div>
         </div>
 
-        <div className="chart-container-professional">
+        <div className="chart-container-professional mobile-slide-in mobile-touch-feedback mobile-performance-optimized">
           <div className="flex items-center space-x-3 mb-4">
-            <div className="chart-icon-container bg-primary/10 border-primary/20">
-              <Calculator className="w-5 h-5 text-primary" />
+            <div className="chart-icon-container bg-primary/10 border-primary/20 touch-target">
+              <Calculator className="w-4 h-4 sm:w-5 sm:h-5 text-primary" />
             </div>
-            <div>
-              <h4 className="text-lg font-semibold text-foreground">Effective Rate</h4>
-              <p className="text-sm text-muted-foreground">Optimal tax rate</p>
+            <div className="flex-1 min-w-0">
+              <h4 className="text-base sm:text-lg font-semibold text-foreground">Effective Rate</h4>
+              <p className="text-xs sm:text-sm text-muted-foreground">Optimal tax rate</p>
             </div>
           </div>
           <div className="text-center py-4">
-            <p className="text-3xl font-bold text-primary">
+            <p className="text-2xl sm:text-3xl font-bold text-primary">
               {(((isOldRegimeBetter ? calculation.oldRegime.taxPayable : calculation.newRegime.taxPayable) / (extractedData.grossSalary * 12)) * 100).toFixed(1)}%
             </p>
-            <p className="text-sm text-muted-foreground mt-1">Of total income</p>
+            <p className="text-xs sm:text-sm text-muted-foreground mt-1">Of total income</p>
           </div>
         </div>
 
-        <div className="chart-container-professional">
+        <div className="chart-container-professional mobile-slide-in mobile-touch-feedback mobile-performance-optimized">
           <div className="flex items-center space-x-3 mb-4">
-            <div className={`chart-icon-container ${(isOldRegimeBetter ? calculation.oldRegime.isRefund : calculation.newRegime.isRefund) 
+            <div className={`chart-icon-container touch-target ${(isOldRegimeBetter ? calculation.oldRegime.isRefund : calculation.newRegime.isRefund) 
               ? 'bg-success/10 border-success/20' 
               : 'bg-destructive/10 border-destructive/20'}`}>
-              <TrendingUp className={`w-5 h-5 ${(isOldRegimeBetter ? calculation.oldRegime.isRefund : calculation.newRegime.isRefund) 
+              <TrendingUp className={`w-4 h-4 sm:w-5 sm:h-5 ${(isOldRegimeBetter ? calculation.oldRegime.isRefund : calculation.newRegime.isRefund) 
                 ? 'text-success' : 'text-destructive'}`} />
             </div>
-            <div>
-              <h4 className="text-lg font-semibold text-foreground">Net Position</h4>
-              <p className="text-sm text-muted-foreground">After TDS adjustment</p>
+            <div className="flex-1 min-w-0">
+              <h4 className="text-base sm:text-lg font-semibold text-foreground">Net Position</h4>
+              <p className="text-xs sm:text-sm text-muted-foreground">After TDS adjustment</p>
             </div>
           </div>
           <div className="text-center py-4">
-            <p className={`text-3xl font-bold ${(isOldRegimeBetter ? calculation.oldRegime.isRefund : calculation.newRegime.isRefund) 
+            <p className={`text-2xl sm:text-3xl font-bold break-all ${(isOldRegimeBetter ? calculation.oldRegime.isRefund : calculation.newRegime.isRefund) 
               ? 'text-success' : 'text-destructive'}`}>
               {formatCurrency(isOldRegimeBetter ? calculation.oldRegime.afterTDS : calculation.newRegime.afterTDS)}
             </p>
-            <p className="text-sm text-muted-foreground mt-1">
+            <p className="text-xs sm:text-sm text-muted-foreground mt-1">
               {(isOldRegimeBetter ? calculation.oldRegime.isRefund : calculation.newRegime.isRefund) ? 'Expected refund' : 'Amount due'}
             </p>
           </div>

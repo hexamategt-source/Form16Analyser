@@ -261,40 +261,65 @@
     animation: glow 2s ease-in-out infinite alternate;
   }
   
-  /* Professional form styling with enhanced animations */
+  /* Mobile-First Professional Form Styling */
   .form-input {
-    @apply relative h-12 px-4 rounded-lg border border-border bg-input text-foreground;
+    @apply relative h-12 sm:h-12 px-4 rounded-lg border border-border bg-input text-foreground;
     @apply focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent;
-    @apply placeholder:text-muted-foreground;
+    @apply placeholder:text-muted-foreground touch-target;
+    @apply text-base; /* Prevent zoom on iOS */
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1),
                 box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1),
                 transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
     will-change: transform, box-shadow;
+    /* Mobile keyboard optimization */
+    -webkit-appearance: none;
+    border-radius: 0.5rem; /* Prevent iOS rounding */
   }
   
-  .form-input:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 4px 6px -1px hsl(0 0% 0% / 0.1), 0 2px 4px -1px hsl(0 0% 0% / 0.06);
+  /* Reduced animations on mobile for performance */
+  @media (max-width: 768px) {
+    .form-input:hover {
+      transform: none;
+      box-shadow: 0 2px 4px -1px hsl(0 0% 0% / 0.05);
+    }
+    
+    .form-input:focus {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 8px -2px hsl(var(--ring) / 0.1);
+    }
   }
   
-  .form-input:focus {
-    transform: translateY(-2px);
-    box-shadow: 0 10px 15px -3px hsl(var(--ring) / 0.1), 0 4px 6px -2px hsl(var(--ring) / 0.05);
+  /* Desktop hover effects */
+  @media (min-width: 769px) {
+    .form-input:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 6px -1px hsl(0 0% 0% / 0.1), 0 2px 4px -1px hsl(0 0% 0% / 0.06);
+    }
+    
+    .form-input:focus {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 15px -3px hsl(var(--ring) / 0.1), 0 4px 6px -2px hsl(var(--ring) / 0.05);
+    }
   }
   
   .form-label {
     @apply text-sm font-medium text-foreground mb-2 block;
   }
   
-  /* Professional button styles with enhanced animations */
+  /* Mobile-First Professional Button Styles */
   .btn-professional {
-    @apply relative inline-flex items-center justify-center px-6 py-3 rounded-lg font-medium overflow-hidden;
+    @apply relative inline-flex items-center justify-center px-4 py-3 sm:px-6 sm:py-3 rounded-lg font-medium overflow-hidden;
     @apply focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2;
     @apply disabled:opacity-50 disabled:pointer-events-none;
+    @apply touch-target-large; /* Ensure proper touch target size */
+    @apply text-sm sm:text-base; /* Responsive text sizing */
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1),
                 transform 0.2s cubic-bezier(0.4, 0, 0.2, 1),
                 box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     will-change: transform, box-shadow;
+    /* Mobile touch optimization */
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
   }
   
   .btn-professional::before {
@@ -336,18 +361,29 @@
     box-shadow: 0 4px 6px -1px hsl(0 0% 0% / 0.1), 0 2px 4px -1px hsl(0 0% 0% / 0.06);
   }
   
-  /* Professional card styles with enhanced animations */
+  /* Mobile-First Professional Card Styles */
   .card-professional {
-    @apply rounded-xl border bg-card text-card-foreground shadow-sm;
+    @apply rounded-lg sm:rounded-xl border bg-card text-card-foreground shadow-sm;
     transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1),
                 transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
                 box-shadow 0.4s cubic-bezier(0.4, 0, 0.2, 1);
     will-change: transform, box-shadow;
   }
   
-  .card-professional:hover {
-    transform: translateY(-4px) scale(1.01);
-    box-shadow: 0 20px 25px -5px hsl(0 0% 0% / 0.1), 0 10px 10px -5px hsl(0 0% 0% / 0.04);
+  /* Reduced animations on mobile */
+  @media (max-width: 768px) {
+    .card-professional:active {
+      transform: scale(0.98);
+      box-shadow: 0 4px 6px -1px hsl(0 0% 0% / 0.1);
+    }
+  }
+  
+  /* Desktop hover effects */
+  @media (min-width: 769px) and (hover: hover) {
+    .card-professional:hover {
+      transform: translateY(-4px) scale(1.01);
+      box-shadow: 0 20px 25px -5px hsl(0 0% 0% / 0.1), 0 10px 10px -5px hsl(0 0% 0% / 0.04);
+    }
   }
   
   .card-elevated {
@@ -586,30 +622,192 @@
 }
 
 @layer utilities {
-  /* Professional spacing utilities */
+  /* Mobile-First Professional Spacing Utilities */
   .space-professional {
-    @apply space-y-6;
+    @apply space-y-4 sm:space-y-6 lg:space-y-8;
   }
   
   .container-professional {
-    @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
+    @apply max-w-7xl mx-auto px-3 sm:px-4 md:px-6 lg:px-8;
   }
   
   .section-professional {
-    @apply py-12 lg:py-16;
+    @apply py-8 sm:py-12 lg:py-16;
   }
   
-  /* Typography utilities */
+  /* Mobile-Optimized Typography Utilities */
   .heading-hero {
-    @apply text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-balance;
+    @apply text-2xl sm:text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight text-balance;
+    line-height: 1.1;
   }
   
   .heading-section {
-    @apply text-2xl sm:text-3xl font-semibold tracking-tight text-balance;
+    @apply text-xl sm:text-2xl md:text-3xl font-semibold tracking-tight text-balance;
   }
   
   .text-professional {
-    @apply text-base leading-relaxed text-muted-foreground;
+    @apply text-sm sm:text-base leading-relaxed text-muted-foreground;
+  }
+  
+  /* Mobile-First Touch Target Optimization */
+  .touch-target {
+    @apply min-h-[44px] min-w-[44px];
+  }
+  
+  .touch-target-large {
+    @apply min-h-[48px] min-w-[48px] sm:min-h-[44px] sm:min-w-[44px];
+  }
+  
+  /* Mobile-Optimized Grid Systems */
+  .grid-mobile-friendly {
+    @apply grid grid-cols-1 gap-4 sm:grid-cols-2 md:gap-6 lg:grid-cols-3 xl:grid-cols-4;
+  }
+  
+  .grid-responsive-cards {
+    @apply grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2 lg:gap-8;
+  }
+  
+  /* Mobile-First Padding and Margin */
+  .padding-mobile {
+    @apply p-4 sm:p-6 lg:p-8;
+  }
+  
+  .margin-mobile {
+    @apply m-4 sm:m-6 lg:m-8;
+  }
+  
+  /* Mobile-Friendly Card Spacing */
+  .card-spacing-mobile {
+    @apply p-4 sm:p-6 md:p-8;
+  }
+  
+  /* Mobile Keyboard Optimization */
+  .keyboard-friendly {
+    @apply focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2;
+  }
+  
+  /* Mobile Performance Optimizations */
+  .mobile-optimized-animation {
+    @apply transform-gpu;
+    will-change: transform, opacity;
+  }
+  
+  /* Mobile-Specific Display Utilities */
+  .mobile-only {
+    @apply block sm:hidden;
+  }
+  
+  .desktop-only {
+    @apply hidden sm:block;
+  }
+  
+  .tablet-up {
+    @apply hidden md:block;
+  }
+  
+  /* Mobile-Optimized Text Sizes */
+  .text-mobile-friendly {
+    @apply text-base sm:text-lg leading-relaxed;
+  }
+  
+  .text-mobile-small {
+    @apply text-sm sm:text-base;
+  }
+  
+  /* Mobile-Specific Animation Classes */
+  .mobile-touch-feedback {
+    @apply active:animate-mobile-bounce;
+  }
+  
+  .mobile-slide-in {
+    @apply animate-mobile-slide-up;
+  }
+  
+  .mobile-fade-in {
+    @apply animate-mobile-fade-in;
+  }
+  
+  /* Mobile Layout Helpers */
+  .mobile-safe-area {
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  
+  .mobile-scroll-container {
+    @apply overflow-y-auto;
+    -webkit-overflow-scrolling: touch;
+    scroll-behavior: smooth;
+  }
+  
+  /* Mobile Input Optimizations */
+  .mobile-input-container {
+    @apply relative w-full;
+  }
+  
+  .mobile-input-container input {
+    @apply text-base; /* Prevent zoom on iOS */
+    font-size: 16px !important; /* Override any smaller font sizes */
+  }
+  
+  /* Mobile Chart Optimizations */
+  .mobile-chart-container {
+    @apply relative overflow-hidden rounded-lg;
+    /* Ensure charts are touch-friendly */
+    touch-action: pan-x pan-y;
+  }
+  
+  /* Mobile Navigation Optimizations */
+  .mobile-nav-item {
+    @apply touch-target-large flex items-center justify-center;
+    @apply active:bg-primary/10 transition-colors duration-150;
+  }
+  
+  /* Mobile Card Stack */
+  .mobile-card-stack {
+    @apply space-y-4 sm:space-y-6;
+  }
+  
+  .mobile-card-stack > * {
+    @apply w-full;
+  }
+  
+  /* Mobile Progress Indicators */
+  .mobile-progress-container {
+    @apply sticky top-0 z-10 bg-background/95 backdrop-blur-sm;
+    @apply border-b border-border p-4 sm:p-6;
+  }
+  
+  /* Mobile-Optimized Buttons */
+  .mobile-button-primary {
+    @apply btn-professional bg-primary text-primary-foreground;
+    @apply w-full sm:w-auto min-h-[48px] text-base font-semibold;
+    @apply mobile-touch-feedback;
+  }
+  
+  .mobile-button-secondary {
+    @apply btn-professional border border-border bg-background text-foreground;
+    @apply w-full sm:w-auto min-h-[48px] text-base font-medium;
+    @apply mobile-touch-feedback;
+  }
+  
+  /* Mobile Form Layouts */
+  .mobile-form-grid {
+    @apply grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6;
+  }
+  
+  .mobile-form-actions {
+    @apply flex flex-col space-y-3 sm:flex-row sm:space-y-0 sm:space-x-4;
+    @apply pt-6 border-t border-border;
+  }
+  
+  /* Mobile Performance Optimizations */
+  .mobile-performance-optimized {
+    @apply transform-gpu;
+    will-change: transform, opacity;
+    backface-visibility: hidden;
+    perspective: 1000px;
   }
 }
 
@@ -808,6 +1006,99 @@
   }
   70% {
     transform: scale(1);
+  }
+}
+
+/* Mobile-Optimized Animation Keyframes */
+@keyframes mobileBounce {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(0.95);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes mobileSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes mobileFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Additional Mobile Performance Keyframes */
+@keyframes loadingPulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.5;
+    transform: scale(1.05);
+  }
+}
+
+@keyframes successCheck {
+  0% {
+    transform: scale(0.8) rotate(-45deg);
+    opacity: 0;
+  }
+  50% {
+    transform: scale(1.1) rotate(-45deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotate(-45deg);
+    opacity: 1;
+  }
+}
+
+@keyframes errorShake {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  10%, 30%, 50%, 70%, 90% {
+    transform: translateX(-2px);
+  }
+  20%, 40%, 60%, 80% {
+    transform: translateX(2px);
+  }
+}
+
+@keyframes progressFill {
+  from {
+    width: 0%;
+  }
+  to {
+    width: var(--progress-width, 100%);
+  }
+}
+
+@keyframes cardFlip {
+  0% {
+    transform: rotateY(0deg);
+  }
+  50% {
+    transform: rotateY(90deg);
+  }
+  100% {
+    transform: rotateY(0deg);
   }
 }
 
