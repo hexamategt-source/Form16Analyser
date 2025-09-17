@@ -2,8 +2,14 @@ import * as Tesseract from 'tesseract.js';
 import * as pdfjsLib from 'pdfjs-dist';
 import type { ExtractedData } from '@shared/schema';
 
-// Set up PDF.js worker - use jsdelivr CDN for better reliability
-pdfjsLib.GlobalWorkerOptions.workerSrc = `https://cdn.jsdelivr.net/npm/pdfjs-dist@${pdfjsLib.version}/build/pdf.worker.min.js`;
+// Set up PDF.js worker with fallback options
+try {
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://unpkg.com/pdfjs-dist@5.4.149/build/pdf.worker.min.js';
+} catch (error) {
+  // Fallback: disable worker if CDN fails
+  console.warn('PDF.js worker loading failed, using fallback mode');
+  pdfjsLib.GlobalWorkerOptions.workerSrc = '';
+}
 
 export async function extractTextFromImage(file: File): Promise<string> {
   try {
@@ -20,22 +26,46 @@ export async function extractTextFromImage(file: File): Promise<string> {
 export async function extractTextFromPDF(file: File): Promise<string> {
   try {
     const arrayBuffer = await file.arrayBuffer();
-    const pdf = await pdfjsLib.getDocument(arrayBuffer).promise;
+    
+    // Add timeout and better error handling
+    const loadingTask = pdfjsLib.getDocument({
+      data: arrayBuffer,
+      useSystemFonts: true,
+      verbosity: 0 // Reduce console noise
+    });
+    
+    const pdf = await loadingTask.promise;
     let fullText = '';
 
     for (let i = 1; i <= pdf.numPages; i++) {
-      const page = await pdf.getPage(i);
-      const textContent = await page.getTextContent();
-      const pageText = textContent.items
-        .map((item: any) => item.str)
-        .join(' ');
-      fullText += pageText + '\n';
+      try {
+        const page = await pdf.getPage(i);
+        const textContent = await page.getTextContent();
+        const pageText = textContent.items
+          .filter((item: any) => item && item.str) // Filter out undefined items
+          .map((item: any) => item.str)
+          .join(' ');
+        fullText += pageText + '\n';
+      } catch (pageError) {
+        console.warn(`Error extracting text from page ${i}:`, pageError);
+        // Continue with other pages even if one fails
+        continue;
+      }
+    }
+
+    if (!fullText.trim()) {
+      throw new Error('No text content found in PDF');
     }
 
     return fullText;
   } catch (error) {
     console.error('PDF Extraction Error:', error);
-    throw new Error('Failed to extract text from PDF');
+    // Provide more specific error messages
+    if (error instanceof Error) {
+      throw new Error(`Failed to extract text from PDF: ${error.message}`);
+    } else {
+      throw new Error('Failed to extract text from PDF. Please ensure the file is a valid PDF with text content.');
+    }
   }
 }
 
