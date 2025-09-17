@@ -38,6 +38,32 @@ export const taxCalculationSchema = z.object({
   savings: z.number(),
 });
 
+// Comparison schemas for year-over-year and scenario analysis
+export const comparisonDataSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  type: z.enum(['saved_session', 'scenario']),
+  extractedData: extractedDataSchema,
+  additionalInputs: additionalInputsSchema,
+  taxCalculation: taxCalculationSchema.optional(),
+});
+
+export const comparisonResultSchema = z.object({
+  baseline: comparisonDataSchema,
+  comparison: comparisonDataSchema,
+  differences: z.object({
+    grossSalary: z.number(),
+    taxableIncomeOld: z.number(),
+    taxableIncomeNew: z.number(),
+    taxPayableOld: z.number(),
+    taxPayableNew: z.number(),
+    savingsChange: z.number(),
+    regimeChange: z.boolean(),
+  }),
+});
+
 export type ExtractedData = z.infer<typeof extractedDataSchema>;
 export type AdditionalInputs = z.infer<typeof additionalInputsSchema>;
 export type TaxCalculation = z.infer<typeof taxCalculationSchema>;
+export type ComparisonData = z.infer<typeof comparisonDataSchema>;
+export type ComparisonResult = z.infer<typeof comparisonResultSchema>;

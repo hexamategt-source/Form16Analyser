@@ -6,6 +6,7 @@ import type { TaxCalculation, ExtractedData, AdditionalInputs } from '@shared/sc
 import { getIntelligentTaxSavingTips } from '@/lib/taxCalculation';
 import { generateTaxCalculationPDF } from '@/lib/pdfExport';
 import { TaxTips } from '@/components/TaxTips';
+import { TaxComparison } from '@/components/TaxComparison';
 import { useState } from 'react';
 
 interface TaxCalculationProps {
@@ -219,25 +220,33 @@ export function TaxCalculation({ calculation, extractedData, additionalInputs }:
               </div>
             </div>
             
-            {/* Export PDF Button */}
-            <Button
-              onClick={handleExportPDF}
-              disabled={isGeneratingPDF}
-              className="bg-white/20 hover:bg-white/30 text-white border-white/30 px-6 py-2 rounded-lg transition-all duration-300 hover:scale-105 backdrop-blur-sm"
-              data-testid="button-export-pdf"
-            >
-              {isGeneratingPDF ? (
-                <>
-                  <div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent mr-2"></div>
-                  Generating PDF...
-                </>
-              ) : (
-                <>
-                  <Download className="w-4 h-4 mr-2" />
-                  Export PDF Report
-                </>
-              )}
-            </Button>
+            {/* Action Buttons */}
+            <div className="flex flex-col sm:flex-row items-center space-y-3 sm:space-y-0 sm:space-x-4">
+              <TaxComparison
+                currentExtractedData={extractedData}
+                currentAdditionalInputs={additionalInputs}
+                currentTaxCalculation={calculation}
+              />
+              
+              <Button
+                onClick={handleExportPDF}
+                disabled={isGeneratingPDF}
+                className="bg-white/20 hover:bg-white/30 text-white border-white/30 px-6 py-2 rounded-lg transition-all duration-300 hover:scale-105 backdrop-blur-sm"
+                data-testid="button-export-pdf"
+              >
+                {isGeneratingPDF ? (
+                  <>
+                    <div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent mr-2"></div>
+                    Generating PDF...
+                  </>
+                ) : (
+                  <>
+                    <Download className="w-4 h-4 mr-2" />
+                    Export PDF Report
+                  </>
+                )}
+              </Button>
+            </div>
           </div>
         </div>
       </div>
