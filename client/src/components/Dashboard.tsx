@@ -425,7 +425,7 @@ export function Dashboard({ calculation, extractedData, additionalInputs }: Dash
               </div>
             </div>
             <div className="flex items-center space-x-2">
-              <div className="w-3 h-3 rounded-full bg-success animate-pulse" data-testid="status-indicator-tax"></div>
+              <div className="w-3 h-3 rounded-full bg-success animate-pulse animate-glow" data-testid="status-indicator-tax"></div>
               <span className="text-sm font-medium text-muted-foreground">Live Analysis</span>
             </div>
           </div>
@@ -504,7 +504,7 @@ export function Dashboard({ calculation, extractedData, additionalInputs }: Dash
 
       {/* Additional Professional Insights Section */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="chart-container-professional">
+        <div className="chart-container-professional animate-stagger-in hover:shadow-lg transition-all duration-300">
           <div className="flex items-center space-x-3 mb-4">
             <div className="chart-icon-container bg-warning/10 border-warning/20">
               <DollarSign className="w-5 h-5 text-warning" />

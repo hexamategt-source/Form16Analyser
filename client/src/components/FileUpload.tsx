@@ -90,11 +90,11 @@ export function FileUpload({ onDataExtracted, onError }: FileUploadProps) {
         </div>
         
         <div
-          className={`border-2 border-dashed rounded-xl p-12 text-center cursor-pointer transition-all duration-300 ${
+          className={`border-2 border-dashed rounded-xl p-12 text-center cursor-pointer transition-all duration-500 ease-out ${
             dragOver
-              ? 'border-primary bg-primary/10 scale-105 shadow-lg'
-              : 'border-border hover:border-primary hover:bg-primary/5 hover:shadow-md'
-          }`}
+              ? 'border-primary bg-primary/10 scale-105 shadow-lg animate-pulse-slow'
+              : 'border-border hover:border-primary hover:bg-primary/5 hover:shadow-md hover:scale-[1.02] hover:-translate-y-1'
+          } will-change-transform`}
           onDrop={handleDrop}
           onDragOver={handleDragOver}
           onDragLeave={handleDragLeave}
@@ -102,8 +102,12 @@ export function FileUpload({ onDataExtracted, onError }: FileUploadProps) {
           data-testid="upload-zone"
         >
           <div className="space-y-6">
-            <div className="mx-auto w-20 h-20 bg-gradient-to-br from-primary/20 to-primary/10 rounded-full flex items-center justify-center animate-bounce-soft">
-              <Upload className="w-10 h-10 text-primary" />
+            <div className={`mx-auto w-20 h-20 bg-gradient-to-br from-primary/20 to-primary/10 rounded-full flex items-center justify-center transition-all duration-300 ${
+              dragOver ? 'animate-pulse-slow scale-110' : 'animate-float'
+            }`}>
+              <Upload className={`w-10 h-10 text-primary transition-all duration-300 ${
+                dragOver ? 'animate-bounce-soft scale-110' : ''
+              }`} />
             </div>
             <div>
               <p className="text-xl font-semibold text-foreground mb-2">Drop your Form 16 here</p>
@@ -111,7 +115,7 @@ export function FileUpload({ onDataExtracted, onError }: FileUploadProps) {
             </div>
             <Button 
               type="button" 
-              className="btn-primary px-8 py-3 text-base"
+              className="btn-primary px-8 py-3 text-base hover:scale-105 transition-all duration-300 animate-shimmer hover:animate-glow"
               data-testid="button-choose-file"
             >
               Choose File
@@ -128,13 +132,16 @@ export function FileUpload({ onDataExtracted, onError }: FileUploadProps) {
         </div>
 
         {isProcessing && (
-          <div className="mt-6 p-6 bg-primary-light rounded-xl border border-primary/20 animate-fade-in" data-testid="processing-status">
+          <div className="mt-6 p-6 bg-primary-light rounded-xl border border-primary/20 animate-slide-up animate-shimmer" data-testid="processing-status">
             <div className="flex items-center space-x-3 mb-4">
-              <div className="animate-spin rounded-full h-5 w-5 border-2 border-primary border-t-transparent"></div>
-              <span className="font-medium text-primary">Processing your document...</span>
+              <div className="animate-spin rounded-full h-5 w-5 border-2 border-primary border-t-transparent animate-pulse-slow"></div>
+              <span className="font-medium text-primary animate-fade-in">Processing your document...</span>
             </div>
-            <Progress value={progress} className="h-3" />
-            <p className="text-xs text-primary/70 mt-2">Extracting tax information using AI technology</p>
+            <div className="relative">
+              <Progress value={progress} className="h-3 transition-all duration-300" />
+              <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent animate-shimmer rounded-full"></div>
+            </div>
+            <p className="text-xs text-primary/70 mt-2 animate-fade-in" style={{animationDelay: '0.3s'}}>Extracting tax information using AI technology</p>
           </div>
         )}
       </div>

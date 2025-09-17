@@ -59,89 +59,94 @@ export function DataExtraction({ extractedText, extractedData, onDataChange }: D
             <div className="status-success">AI Verified</div>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-            <div className="space-y-2">
-              <Label htmlFor="grossSalary" className="text-sm font-medium">Gross Salary</Label>
+            <div className="space-y-2 animate-stagger-in">
+              <Label htmlFor="grossSalary" className="text-sm font-medium animate-fade-in">Gross Salary</Label>
               <Input
                 id="grossSalary"
                 type="text"
                 value={formatCurrency(extractedData.grossSalary)}
                 onChange={(e) => handleInputChange('grossSalary', e.target.value.replace(/[₹,]/g, ''))}
                 placeholder="Enter gross salary"
+                className="form-input transition-all duration-300 hover:scale-[1.02] focus:scale-[1.02]"
                 data-testid="input-gross-salary"
               />
             </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="basicSalary" className="text-sm font-medium">Basic Salary</Label>
+            <div className="space-y-2 animate-stagger-in">
+              <Label htmlFor="basicSalary" className="text-sm font-medium animate-fade-in">Basic Salary</Label>
               <Input
                 id="basicSalary"
                 type="text"
                 value={formatCurrency(extractedData.basicSalary)}
                 onChange={(e) => handleInputChange('basicSalary', e.target.value.replace(/[₹,]/g, ''))}
                 placeholder="Enter basic salary"
+                className="form-input transition-all duration-300 hover:scale-[1.02] focus:scale-[1.02]"
                 data-testid="input-basic-salary"
               />
-              <p className="text-xs text-muted-foreground">Required for accurate employer NPS calculations</p>
+              <p className="text-xs text-muted-foreground animate-fade-in" style={{animationDelay: '0.3s'}}>Required for accurate employer NPS calculations</p>
             </div>
             
-            <div className="space-y-2">
-              <Label htmlFor="tdsDeducted" className="text-sm font-medium">TDS Deducted</Label>
+            <div className="space-y-2 animate-stagger-in">
+              <Label htmlFor="tdsDeducted" className="text-sm font-medium animate-fade-in">TDS Deducted</Label>
               <Input
                 id="tdsDeducted"
                 type="text"
                 value={formatCurrency(extractedData.tdsDeducted)}
                 onChange={(e) => handleInputChange('tdsDeducted', e.target.value.replace(/[₹,]/g, ''))}
                 placeholder="Enter TDS amount"
+                className="form-input transition-all duration-300 hover:scale-[1.02] focus:scale-[1.02]"
                 data-testid="input-tds-deducted"
               />
             </div>
             
-            <div className="space-y-2">
-              <Label htmlFor="section80CDeductions" className="text-sm font-medium">Section 80C Deductions</Label>
+            <div className="space-y-2 animate-stagger-in">
+              <Label htmlFor="section80CDeductions" className="text-sm font-medium animate-fade-in">Section 80C Deductions</Label>
               <Input
                 id="section80CDeductions"
                 type="text"
                 value={formatCurrency(extractedData.section80CDeductions)}
                 onChange={(e) => handleInputChange('section80CDeductions', e.target.value.replace(/[₹,]/g, ''))}
                 placeholder="Enter 80C deductions"
+                className="form-input transition-all duration-300 hover:scale-[1.02] focus:scale-[1.02]"
                 data-testid="input-80c-deductions"
               />
             </div>
             
-            <div className="space-y-2">
-              <Label htmlFor="standardDeduction" className="text-sm font-medium">Standard Deduction</Label>
+            <div className="space-y-2 animate-stagger-in">
+              <Label htmlFor="standardDeduction" className="text-sm font-medium animate-fade-in">Standard Deduction</Label>
               <Input
                 id="standardDeduction"
                 type="text"
                 value={formatCurrency(extractedData.standardDeduction)}
                 onChange={(e) => handleInputChange('standardDeduction', e.target.value.replace(/[₹,]/g, ''))}
                 placeholder="Enter standard deduction"
+                className="form-input transition-all duration-300 hover:scale-[1.02] focus:scale-[1.02]"
                 data-testid="input-standard-deduction"
               />
             </div>
             
-            <div className="space-y-3">
-              <Label htmlFor="allowances" className="form-label">Allowances/Exemptions</Label>
+            <div className="space-y-3 animate-stagger-in">
+              <Label htmlFor="allowances" className="form-label animate-fade-in">Allowances/Exemptions</Label>
               <Input
                 id="allowances"
                 type="text"
                 value={formatCurrency(extractedData.allowances)}
                 onChange={(e) => handleInputChange('allowances', e.target.value.replace(/[₹,]/g, ''))}
                 placeholder="Enter allowances"
-                className="form-input"
+                className="form-input transition-all duration-300 hover:scale-[1.02] focus:scale-[1.02]"
                 data-testid="input-allowances"
               />
             </div>
             
-            <div className="space-y-3">
-              <Label htmlFor="otherIncome" className="form-label">Other Income</Label>
+            <div className="space-y-3 animate-stagger-in">
+              <Label htmlFor="otherIncome" className="form-label animate-fade-in">Other Income</Label>
               <Input
                 id="otherIncome"
                 type="text"
                 value={formatCurrency(extractedData.otherIncome)}
                 onChange={(e) => handleInputChange('otherIncome', e.target.value.replace(/[₹,]/g, ''))}
                 placeholder="Enter other income"
-                className="form-input"
+                className="form-input transition-all duration-300 hover:scale-[1.02] focus:scale-[1.02]"
                 data-testid="input-other-income"
               />
             </div>

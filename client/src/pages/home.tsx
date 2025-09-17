@@ -147,31 +147,34 @@ export default function Home() {
               {steps.map((step, index) => {
                 const status = getStepStatus(step.id);
                 const Icon = step.icon;
+                const isNext = step.id === currentStep + 1;
                 
                 return (
-                  <div key={step.id} className="flex items-center">
+                  <div key={step.id} className="flex items-center animate-stagger-in" style={{ animationDelay: `${index * 0.1}s` }}>
                     <div className="flex flex-col items-center space-y-2">
                       <div 
                         className={`progress-step ${
                           status === 'completed'
-                            ? 'progress-step-completed'
+                            ? 'progress-step-completed animate-scale-in'
                             : status === 'active'
-                            ? 'progress-step-active'
+                            ? 'progress-step-active animate-pulse-slow'
+                            : isNext
+                            ? 'progress-step-inactive animate-bounce-soft'
                             : 'progress-step-inactive'
                         }`}
                         data-testid={`step-${step.id}`}
                       >
                         {status === 'completed' ? (
-                          <CheckCircle className="w-5 h-5" />
+                          <CheckCircle className="w-5 h-5 animate-scale-in" />
                         ) : status === 'active' ? (
-                          <Icon className="w-5 h-5" />
+                          <Icon className="w-5 h-5 animate-float" />
                         ) : (
                           step.id
                         )}
                       </div>
                       <span 
-                        className={`text-xs font-medium text-center max-w-16 ${
-                          status === 'active' ? 'text-primary' : 
+                        className={`text-xs font-medium text-center max-w-16 transition-all duration-500 ${
+                          status === 'active' ? 'text-primary animate-pulse-slow' : 
                           status === 'completed' ? 'text-success' : 'text-muted-foreground'
                         }`}
                       >
@@ -179,11 +182,19 @@ export default function Home() {
                       </span>
                     </div>
                     {index < steps.length - 1 && (
-                      <div className={`w-12 sm:w-16 h-1 mx-4 rounded-full transition-all duration-500 ${
-                        step.id < currentStep 
-                          ? 'bg-gradient-to-r from-success to-success/80 shadow-sm' 
-                          : 'bg-muted'
-                      }`} />
+                      <div className="relative mx-4">
+                        <div className="w-12 sm:w-16 h-1 rounded-full bg-muted" />
+                        <div 
+                          className={`absolute top-0 left-0 h-1 rounded-full transition-all duration-700 ease-out progress-line ${
+                            step.id < currentStep 
+                              ? 'w-full bg-gradient-to-r from-success to-success/80 shadow-sm animate-slide-in-right' 
+                              : 'w-0 bg-primary'
+                          }`}
+                          style={{
+                            animationDelay: `${index * 0.2 + 0.3}s`
+                          }}
+                        />
+                      </div>
                     )}
                   </div>
                 );
@@ -205,88 +216,135 @@ export default function Home() {
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 lg:gap-12">
           {/* Left Column - Main Content */}
-          <div className="lg:col-span-2 space-professional">
+          <div className="lg:col-span-2 space-professional relative overflow-hidden">
             {/* Step 1: File Upload */}
-            {currentStep >= 1 && (
-              <>
-                <FileUpload
-                  onDataExtracted={handleDataExtracted}
-                  onError={handleError}
-                />
-                
-                {/* Demo Mode Skip Upload Button */}
-                {isDemoMode && currentStep === 1 && (
-                  <div className="card-featured animate-slide-up">
-                    <div className="p-6">
-                      <div className="text-center space-y-4">
-                        <div className="flex items-center justify-center space-x-2">
-                          <div className="w-2 h-2 bg-primary rounded-full animate-bounce-soft" />
-                          <p className="text-sm font-medium text-primary">
-                            Demo Mode: Skip file upload and use sample data for testing
-                          </p>
-                          <div className="w-2 h-2 bg-primary rounded-full animate-bounce-soft" style={{animationDelay: '0.5s'}} />
+            <div className={`transition-all duration-700 ease-in-out ${
+              currentStep === 1 
+                ? 'opacity-100 translate-x-0 scale-100' 
+                : currentStep > 1 
+                  ? 'opacity-0 -translate-x-8 scale-95 pointer-events-none'
+                  : 'opacity-0 translate-x-8 scale-95 pointer-events-none'
+            }`}>
+              {(currentStep === 1 || currentStep > 1) && (
+                <div className="animate-slide-up">
+                  <FileUpload
+                    onDataExtracted={handleDataExtracted}
+                    onError={handleError}
+                  />
+                  
+                  {/* Demo Mode Skip Upload Button */}
+                  {isDemoMode && currentStep === 1 && (
+                    <div className="card-featured animate-slide-up animate-glow">
+                      <div className="p-6">
+                        <div className="text-center space-y-4">
+                          <div className="flex items-center justify-center space-x-2">
+                            <div className="w-2 h-2 bg-primary rounded-full animate-bounce-soft" />
+                            <p className="text-sm font-medium text-primary animate-fade-in">
+                              Demo Mode: Skip file upload and use sample data for testing
+                            </p>
+                            <div className="w-2 h-2 bg-primary rounded-full animate-bounce-soft" style={{animationDelay: '0.5s'}} />
+                          </div>
+                          <Button 
+                            onClick={handleSkipUpload}
+                            className="btn-secondary shadow-md hover:shadow-lg transition-all duration-300 hover:scale-105 animate-float"
+                            data-testid="button-skip-upload"
+                          >
+                            <PlayCircle className="w-4 h-4 mr-2 animate-pulse-slow" />
+                            Use Sample Data
+                          </Button>
                         </div>
-                        <Button 
-                          onClick={handleSkipUpload}
-                          className="btn-secondary shadow-md hover:shadow-lg transition-all duration-200"
-                          data-testid="button-skip-upload"
-                        >
-                          <PlayCircle className="w-4 h-4 mr-2" />
-                          Use Sample Data
-                        </Button>
                       </div>
                     </div>
-                  </div>
-                )}
-              </>
-            )}
+                  )}
+                </div>
+              )}
+            </div>
 
-            {/* Step 2 & 3: Data Extraction and Additional Inputs */}
-            {currentStep >= 2 && (
-              <>
-                <DataExtraction
-                  extractedText={extractedText}
-                  extractedData={extractedData}
-                  onDataChange={handleDataChange}
-                />
-                
-                {currentStep >= 3 && (
+            {/* Step 2: Data Extraction */}
+            <div className={`transition-all duration-700 ease-in-out ${
+              currentStep === 2 
+                ? 'opacity-100 translate-x-0 scale-100' 
+                : currentStep > 2 
+                  ? 'opacity-0 -translate-x-8 scale-95'
+                  : 'opacity-0 translate-x-8 scale-95'
+            } ${currentStep !== 2 && currentStep < 2 ? 'absolute inset-0 pointer-events-none' : ''} ${
+              currentStep > 2 ? 'pointer-events-none' : ''
+            }`}>
+              {currentStep >= 2 && (
+                <div className="animate-slide-in-right">
+                  <DataExtraction
+                    extractedText={extractedText}
+                    extractedData={extractedData}
+                    onDataChange={handleDataChange}
+                  />
+                </div>
+              )}
+            </div>
+
+            {/* Step 3: Additional Inputs */}
+            <div className={`transition-all duration-700 ease-in-out ${
+              currentStep === 3 
+                ? 'opacity-100 translate-x-0 scale-100' 
+                : currentStep > 3 
+                  ? 'opacity-0 -translate-x-8 scale-95'
+                  : 'opacity-0 translate-x-8 scale-95'
+            } ${currentStep !== 3 && currentStep < 3 ? 'absolute inset-0 pointer-events-none' : ''} ${
+              currentStep > 3 ? 'pointer-events-none' : ''
+            }`}>
+              {currentStep >= 3 && (
+                <div className="animate-slide-in-left">
                   <AdditionalInputs
                     inputs={additionalInputs}
                     onInputsChange={handleInputsChange}
                     onCalculate={handleCalculateTax}
                   />
-                )}
-              </>
-            )}
+                </div>
+              )}
+            </div>
           </div>
 
           {/* Right Column - Tax Calculation Results */}
           <div className="lg:col-span-1">
-            {taxCalculation && (
-              <TaxCalculation
-                calculation={taxCalculation}
-                extractedData={extractedData}
-                additionalInputs={additionalInputs}
-              />
-            )}
+            <div className={`transition-all duration-700 ease-in-out ${
+              taxCalculation 
+                ? 'opacity-100 translate-y-0 scale-100' 
+                : 'opacity-0 translate-y-8 scale-95'
+            }`}>
+              {taxCalculation && (
+                <div className="animate-slide-up">
+                  <TaxCalculation
+                    calculation={taxCalculation}
+                    extractedData={extractedData}
+                    additionalInputs={additionalInputs}
+                  />
+                </div>
+              )}
+            </div>
           </div>
         </div>
 
         {/* Professional Dashboard Charts Section */}
-        {taxCalculation && currentStep >= 4 && (
-          <div className="mt-12 animate-fade-in">
-            <div className="text-center mb-8">
-              <h2 className="heading-section mb-2">Tax Analysis Dashboard</h2>
-              <p className="text-professional">Visual insights into your tax calculations and savings opportunities</p>
+        <div className={`mt-12 transition-all duration-1000 ease-in-out ${
+          taxCalculation && currentStep >= 4 
+            ? 'opacity-100 translate-y-0 scale-100' 
+            : 'opacity-0 translate-y-12 scale-95'
+        }`}>
+          {taxCalculation && currentStep >= 4 && (
+            <div className="animate-scale-in">
+              <div className="text-center mb-8">
+                <h2 className="heading-section mb-2 animate-slide-down">Tax Analysis Dashboard</h2>
+                <p className="text-professional animate-fade-in" style={{animationDelay: '0.2s'}}>Visual insights into your tax calculations and savings opportunities</p>
+              </div>
+              <div className="animate-slide-up" style={{animationDelay: '0.4s'}}>
+                <Dashboard
+                  calculation={taxCalculation}
+                  extractedData={extractedData}
+                  additionalInputs={additionalInputs}
+                />
+              </div>
             </div>
-            <Dashboard
-              calculation={taxCalculation}
-              extractedData={extractedData}
-              additionalInputs={additionalInputs}
-            />
-          </div>
-        )}
+          )}
+        </div>
       </main>
     </div>
   );

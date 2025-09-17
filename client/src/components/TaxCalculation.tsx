@@ -41,7 +41,7 @@ export function TaxCalculation({ calculation, extractedData, additionalInputs }:
                 <CheckCircle className="w-5 h-5 text-success" />
                 <h4 className="text-lg font-semibold text-foreground">Old Regime</h4>
               </div>
-              <div className="status-success">With Deductions</div>
+              <div className="status-success animate-pulse-slow">With Deductions</div>
             </div>
             <div className="space-y-4">
               <div className="flex justify-between items-center py-2">
@@ -79,7 +79,7 @@ export function TaxCalculation({ calculation, extractedData, additionalInputs }:
                 <Receipt className="w-5 h-5 text-warning" />
                 <h4 className="text-lg font-semibold text-foreground">New Regime</h4>
               </div>
-              <div className="status-warning">No Deductions</div>
+              <div className="status-warning animate-pulse-slow">No Deductions</div>
             </div>
             <div className="space-y-4">
               <div className="flex justify-between items-center py-2">
@@ -120,7 +120,7 @@ export function TaxCalculation({ calculation, extractedData, additionalInputs }:
                 <span className="text-lg font-bold text-foreground">
                   Recommended: {calculation.recommendedRegime === 'old' ? 'Old Regime' : 'New Regime'}
                 </span>
-                <div className="status-success mt-1">Optimal Choice</div>
+              <div className="status-success mt-1 animate-glow">Optimal Choice</div>
               </div>
             </div>
             <p className="text-muted-foreground font-medium" data-testid="text-savings">
@@ -132,7 +132,7 @@ export function TaxCalculation({ calculation, extractedData, additionalInputs }:
 
       {/* Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        <div className="card-professional hover:shadow-lg transition-all duration-300" data-testid="card-total-income">
+        <div className="card-professional hover:shadow-lg transition-all duration-300 animate-stagger-in hover:animate-float" data-testid="card-total-income">
           <div className="p-6">
             <div className="flex items-center justify-between">
               <div>
@@ -146,7 +146,7 @@ export function TaxCalculation({ calculation, extractedData, additionalInputs }:
           </div>
         </div>
 
-        <div className="card-professional hover:shadow-lg transition-all duration-300" data-testid="card-total-deductions">
+        <div className="card-professional hover:shadow-lg transition-all duration-300 animate-stagger-in hover:animate-float" data-testid="card-total-deductions">
           <div className="p-6">
             <div className="flex items-center justify-between">
               <div>
@@ -160,7 +160,7 @@ export function TaxCalculation({ calculation, extractedData, additionalInputs }:
           </div>
         </div>
 
-        <div className="card-professional hover:shadow-lg transition-all duration-300" data-testid="card-tds-paid">
+        <div className="card-professional hover:shadow-lg transition-all duration-300 animate-stagger-in hover:animate-float" data-testid="card-tds-paid">
           <div className="p-6">
             <div className="flex items-center justify-between">
               <div>
@@ -174,7 +174,7 @@ export function TaxCalculation({ calculation, extractedData, additionalInputs }:
           </div>
         </div>
 
-        <div className="card-professional hover:shadow-lg transition-all duration-300" data-testid="card-expected-refund">
+        <div className="card-professional hover:shadow-lg transition-all duration-300 animate-stagger-in hover:animate-float" data-testid="card-expected-refund">
           <div className="p-6">
             <div className="flex items-center justify-between">
               <div>
@@ -224,7 +224,7 @@ export function TaxCalculation({ calculation, extractedData, additionalInputs }:
           <div className="bg-gradient-to-br from-muted/30 to-muted/10 rounded-xl p-6 border border-border">
             <ul className="space-y-4" data-testid="list-tax-tips">
               {taxSavingTips.map((tip, index) => (
-                <li key={index} className="flex items-start space-x-4 p-3 rounded-lg bg-background/50 border border-border/50 hover:bg-primary/5 transition-colors">
+                <li key={index} className="flex items-start space-x-4 p-3 rounded-lg bg-background/50 border border-border/50 hover:bg-primary/5 transition-all duration-300 hover:shadow-sm hover:scale-[1.02] animate-stagger-in">
                   <div className="w-6 h-6 bg-primary/10 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
                     <div className="w-2 h-2 bg-primary rounded-full"></div>
                   </div>
