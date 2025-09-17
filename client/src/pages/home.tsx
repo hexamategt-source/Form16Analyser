@@ -1,11 +1,13 @@
 import { useState } from 'react';
-import { Calculator, CheckCircle, FileText, DollarSign, BarChart3 } from 'lucide-react';
+import { Calculator, CheckCircle, FileText, DollarSign, BarChart3, PlayCircle } from 'lucide-react';
 import { FileUpload } from '@/components/FileUpload';
 import { DataExtraction } from '@/components/DataExtraction';
 import { AdditionalInputs } from '@/components/AdditionalInputs';
 import { TaxCalculation } from '@/components/TaxCalculation';
 import { Dashboard } from '@/components/Dashboard';
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
 import { calculateTax } from '@/lib/taxCalculation';
 import type { ExtractedData, AdditionalInputs as AdditionalInputsType, TaxCalculation as TaxCalculationType } from '@shared/schema';
 
@@ -16,6 +18,16 @@ const steps = [
   { id: 4, name: 'Tax Calculation', icon: Calculator },
   { id: 5, name: 'Dashboard', icon: BarChart3 },
 ];
+
+// Sample data for demo mode
+const sampleData: ExtractedData = {
+  grossSalary: 1200000,
+  tdsDeducted: 120000,
+  section80CDeductions: 100000,
+  standardDeduction: 50000,
+  allowances: 50000,
+  otherIncome: 20000,
+};
 
 export default function Home() {
   const [currentStep, setCurrentStep] = useState(1);
@@ -38,6 +50,10 @@ export default function Home() {
   });
   const [taxCalculation, setTaxCalculation] = useState<TaxCalculationType | null>(null);
   const [error, setError] = useState<string>('');
+
+  // Check for demo mode
+  const isDemoMode = import.meta.env.VITE_DEMO_MODE === 'true' || 
+    new URLSearchParams(window.location.search).get('demo') === '1';
 
   const handleDataExtracted = (text: string, data: ExtractedData) => {
     setExtractedText(text);
@@ -68,6 +84,13 @@ export default function Home() {
 
   const handleError = (errorMessage: string) => {
     setError(errorMessage);
+  };
+
+  const handleSkipUpload = () => {
+    setExtractedText('Sample data loaded for demo purposes');
+    setExtractedData(sampleData);
+    setCurrentStep(3);
+    setError('');
   };
 
   const getStepStatus = (stepId: number) => {
@@ -157,10 +180,33 @@ export default function Home() {
           <div className="lg:col-span-2 space-y-6">
             {/* Step 1: File Upload */}
             {currentStep >= 1 && (
-              <FileUpload
-                onDataExtracted={handleDataExtracted}
-                onError={handleError}
-              />
+              <>
+                <FileUpload
+                  onDataExtracted={handleDataExtracted}
+                  onError={handleError}
+                />
+                
+                {/* Demo Mode Skip Upload Button */}
+                {isDemoMode && currentStep === 1 && (
+                  <Card>
+                    <CardContent className="pt-6">
+                      <div className="text-center space-y-4">
+                        <p className="text-sm text-muted-foreground">
+                          Demo Mode: Skip file upload and use sample data for testing
+                        </p>
+                        <Button 
+                          onClick={handleSkipUpload}
+                          className="bg-secondary text-secondary-foreground hover:bg-secondary/80"
+                          data-testid="button-skip-upload"
+                        >
+                          <PlayCircle className="w-4 h-4 mr-2" />
+                          Use Sample Data
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                )}
+              </>
             )}
 
             {/* Step 2 & 3: Data Extraction and Additional Inputs */}
