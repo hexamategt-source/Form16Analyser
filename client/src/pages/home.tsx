@@ -179,8 +179,10 @@ export default function Home() {
                       </span>
                     </div>
                     {index < steps.length - 1 && (
-                      <div className={`w-12 sm:w-16 h-0.5 mx-4 ${
-                        step.id < currentStep ? 'bg-success' : 'bg-muted'
+                      <div className={`w-12 sm:w-16 h-1 mx-4 rounded-full transition-all duration-500 ${
+                        step.id < currentStep 
+                          ? 'bg-gradient-to-r from-success to-success/80 shadow-sm' 
+                          : 'bg-muted'
                       }`} />
                     )}
                   </div>
