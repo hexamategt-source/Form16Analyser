@@ -203,38 +203,38 @@ export function TaxCalculation({ calculation, extractedData, additionalInputs }:
       <div className="w-full max-w-6xl mx-auto">
         <div className="mobile-card-stack sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:gap-4 lg:gap-6">
         <div className="card-professional mobile-touch-feedback mobile-performance-optimized" data-testid="card-total-income">
-          <div className="card-spacing-mobile text-center">
-            <div className="w-12 h-12 sm:w-14 sm:h-14 bg-primary/10 rounded-lg sm:rounded-xl flex items-center justify-center mx-auto mb-3">
+          <div className="flex flex-col items-center text-center p-4 sm:p-6 space-y-2">
+            <div className="w-12 h-12 sm:w-14 sm:h-14 bg-primary/10 rounded-lg sm:rounded-xl flex items-center justify-center">
               <DollarSign className="w-6 h-6 sm:w-7 sm:h-7 text-primary" />
             </div>
-            <p className="text-xs sm:text-sm font-medium text-muted-foreground mb-2">Total Income</p>
+            <p className="text-xs sm:text-sm font-medium text-muted-foreground">Total Income</p>
             <p className="text-lg sm:text-2xl font-bold text-foreground">{formatCurrency(totalIncome)}</p>
           </div>
         </div>
 
         <div className="card-professional mobile-touch-feedback mobile-performance-optimized" data-testid="card-total-deductions">
-          <div className="card-spacing-mobile text-center">
-            <div className="w-12 h-12 sm:w-14 sm:h-14 bg-success/10 rounded-lg sm:rounded-xl flex items-center justify-center mx-auto mb-3">
+          <div className="flex flex-col items-center text-center p-4 sm:p-6 space-y-2">
+            <div className="w-12 h-12 sm:w-14 sm:h-14 bg-success/10 rounded-lg sm:rounded-xl flex items-center justify-center">
               <TrendingDown className="w-6 h-6 sm:w-7 sm:h-7 text-success" />
             </div>
-            <p className="text-xs sm:text-sm font-medium text-muted-foreground mb-2">Total Deductions</p>
+            <p className="text-xs sm:text-sm font-medium text-muted-foreground">Total Deductions</p>
             <p className="text-lg sm:text-2xl font-bold text-foreground">{formatCurrency(totalDeductions)}</p>
           </div>
         </div>
 
         <div className="card-professional mobile-touch-feedback mobile-performance-optimized" data-testid="card-tds-paid">
-          <div className="card-spacing-mobile text-center">
-            <div className="w-12 h-12 sm:w-14 sm:h-14 bg-warning/10 rounded-lg sm:rounded-xl flex items-center justify-center mx-auto mb-3">
+          <div className="flex flex-col items-center text-center p-4 sm:p-6 space-y-2">
+            <div className="w-12 h-12 sm:w-14 sm:h-14 bg-warning/10 rounded-lg sm:rounded-xl flex items-center justify-center">
               <Receipt className="w-6 h-6 sm:w-7 sm:h-7 text-warning" />
             </div>
-            <p className="text-xs sm:text-sm font-medium text-muted-foreground mb-2">TDS Paid</p>
+            <p className="text-xs sm:text-sm font-medium text-muted-foreground">TDS Paid</p>
             <p className="text-lg sm:text-2xl font-bold text-foreground">{formatCurrency(extractedData.tdsDeducted)}</p>
           </div>
         </div>
 
         <div className="card-professional mobile-touch-feedback mobile-performance-optimized" data-testid="card-expected-refund">
-          <div className="card-spacing-mobile text-center">
-            <div className={`w-12 h-12 sm:w-14 sm:h-14 rounded-lg sm:rounded-xl flex items-center justify-center mx-auto mb-3 ${
+          <div className="flex flex-col items-center text-center p-4 sm:p-6 space-y-2">
+            <div className={`w-12 h-12 sm:w-14 sm:h-14 rounded-lg sm:rounded-xl flex items-center justify-center ${
               (calculation.recommendedRegime === 'old' ? calculation.oldRegime.isRefund : calculation.newRegime.isRefund)
                 ? 'bg-success/10' 
                 : 'bg-destructive/10'
@@ -245,7 +245,7 @@ export function TaxCalculation({ calculation, extractedData, additionalInputs }:
                   : 'text-destructive'
               }`} />
             </div>
-            <p className="text-xs sm:text-sm font-medium text-muted-foreground mb-2">
+            <p className="text-xs sm:text-sm font-medium text-muted-foreground">
               {calculation.recommendedRegime === 'old' 
                 ? (calculation.oldRegime.isRefund ? 'Expected Refund' : 'Tax Due')
                 : (calculation.newRegime.isRefund ? 'Expected Refund' : 'Tax Due')
