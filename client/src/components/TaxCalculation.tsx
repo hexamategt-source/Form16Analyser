@@ -192,7 +192,7 @@ export function TaxCalculation({ calculation, extractedData, additionalInputs }:
               <span className="text-white font-medium">Best Option</span>
             </div>
           </div>
-          <div className="flex items-center space-x-3">
+          <div className="flex items-center justify-center space-x-3">
             <div className="text-4xl font-bold text-white">
               {formatCurrency(calculation.savings)}
             </div>
