@@ -1,17 +1,19 @@
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { FileText, DollarSign } from 'lucide-react';
+import { FileText, DollarSign, ArrowRight } from 'lucide-react';
 import type { ExtractedData } from '@shared/schema';
 
 interface DataExtractionProps {
   extractedText: string;
   extractedData: ExtractedData;
   onDataChange: (data: ExtractedData) => void;
+  onNext?: () => void;
 }
 
-export function DataExtraction({ extractedText, extractedData, onDataChange }: DataExtractionProps) {
+export function DataExtraction({ extractedText, extractedData, onDataChange, onNext }: DataExtractionProps) {
   const handleInputChange = (field: keyof ExtractedData, value: string) => {
     const numericValue = parseFloat(value) || 0;
     onDataChange({
@@ -151,6 +153,20 @@ export function DataExtraction({ extractedText, extractedData, onDataChange }: D
               />
             </div>
           </div>
+          
+          {/* Next Button */}
+          {onNext && (
+            <div className="mt-6 flex justify-center">
+              <Button 
+                onClick={onNext}
+                className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 text-lg font-semibold rounded-lg shadow-lg transition-all duration-300 hover:shadow-xl"
+                data-testid="button-next-step"
+              >
+                Continue to Additional Inputs
+                <ArrowRight className="w-5 h-5 ml-2" />
+              </Button>
+            </div>
+          )}
         </div>
       </div>
     </div>

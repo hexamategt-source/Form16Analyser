@@ -71,7 +71,10 @@ export default function Home() {
 
   const handleDataChange = (data: ExtractedData) => {
     setExtractedData(data);
-    if (currentStep < 3) setCurrentStep(3);
+  };
+
+  const handleNextFromExtraction = () => {
+    setCurrentStep(3);
   };
 
   const handleInputsChange = (inputs: AdditionalInputsType) => {
@@ -108,120 +111,74 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-background mobile-safe-area">
-      {/* Professional Header - Mobile Optimized */}
-      <header className="gradient-primary shadow-xl border-b border-primary/10">
-        <div className="container-professional py-4 sm:py-6">
-          <div className="flex flex-col space-y-4 sm:flex-row sm:items-center sm:justify-between sm:space-y-0">
-            <div className="flex items-center space-x-3 sm:space-x-4 mobile-fade-in">
-              <div className="relative">
-                <div className="bg-white/20 backdrop-blur-sm text-white rounded-xl sm:rounded-2xl p-2.5 sm:p-3 shadow-lg touch-target">
-                  <Calculator className="w-6 h-6 sm:w-8 sm:h-8" />
-                </div>
-                <div className="absolute -top-0.5 -right-0.5 sm:-top-1 sm:-right-1 w-3 h-3 sm:w-4 sm:h-4 bg-success rounded-full border border-white sm:border-2 shadow-md animate-bounce-soft"></div>
+      {/* Clean Professional Header */}
+      <header className="bg-gradient-to-r from-blue-600 via-purple-600 to-indigo-600 shadow-xl">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+          <div className="flex items-center justify-center">
+            <div className="flex items-center space-x-4">
+              <div className="bg-white/20 backdrop-blur-sm text-white rounded-2xl p-3 shadow-lg">
+                <Calculator className="w-8 h-8" />
               </div>
-              <div className="flex-1 min-w-0">
-                <h1 className="heading-hero text-white mb-1">Form 16 Tax Assistant</h1>
-                <div className="flex flex-col space-y-1 sm:flex-row sm:items-center sm:space-y-0 sm:space-x-2">
-                  <span className="text-white/90 font-medium text-sm sm:text-base">Refund and Regime Optimizer</span>
-                  <div className="status-success bg-white/20 text-white border-white/30 text-xs px-2 py-1 self-start sm:self-auto">
-                    AI-Powered
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div className="text-center sm:text-right mobile-fade-in">
-              <div className="bg-white/20 backdrop-blur-sm rounded-lg sm:rounded-xl px-3 py-2 sm:px-4 sm:py-3 border border-white/20">
-                <p className="text-xs text-white/80 font-medium tracking-wide uppercase">Use-case code</p>
-                <p className="text-xl sm:text-2xl font-bold text-white">10030</p>
+              <div className="text-center">
+                <h1 className="text-2xl sm:text-3xl font-bold text-white">Form 16 Tax Assistant</h1>
+                <p className="text-blue-100 font-medium">Refund and Regime Optimizer</p>
               </div>
             </div>
           </div>
         </div>
       </header>
 
-      {/* Modern Progress Steps - Mobile Optimized */}
-      <div className="bg-gradient-to-r from-muted/50 to-accent/30 border-b border-border/50">
-        <div className="container-professional py-4 sm:py-6">
-          {/* Mobile Step Overview */}
-          <div className="mobile-only mb-4">
-            <div className="text-center">
-              <p className="text-sm font-medium text-muted-foreground mb-1">
-                Step {currentStep} of {steps.length}
-              </p>
-              <p className="text-base font-semibold text-foreground">
-                {steps.find(s => s.id === currentStep)?.name}
-              </p>
-            </div>
-          </div>
-          
-          {/* Desktop Progress Steps */}
-          <div className="hidden sm:flex items-center justify-center">
-            <div className="flex items-center space-x-4 md:space-x-6 lg:space-x-8">
+      {/* Clean Step Indicator */}
+      <div className="bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+          <div className="flex items-center justify-center">
+            <div className="flex items-center space-x-8">
               {steps.map((step, index) => {
                 const status = getStepStatus(step.id);
                 const Icon = step.icon;
-                const isNext = step.id === currentStep + 1;
                 
                 return (
-                  <div key={step.id} className="flex items-center mobile-performance-optimized animate-stagger-in" style={{ animationDelay: `${index * 0.1}s` }}>
+                  <div key={step.id} className="flex items-center">
                     <div className="flex flex-col items-center space-y-2">
                       <div 
-                        className={`progress-step touch-target ${
+                        className={`w-10 h-10 rounded-full flex items-center justify-center text-sm font-semibold transition-all duration-300 ${
                           status === 'completed'
-                            ? 'progress-step-completed animate-scale-in'
+                            ? 'bg-green-100 text-green-600 dark:bg-green-900 dark:text-green-300'
                             : status === 'active'
-                            ? 'progress-step-active animate-pulse-slow'
-                            : isNext
-                            ? 'progress-step-inactive animate-bounce-soft'
-                            : 'progress-step-inactive'
+                            ? 'bg-blue-100 text-blue-600 dark:bg-blue-900 dark:text-blue-300'
+                            : 'bg-gray-100 text-gray-400 dark:bg-gray-800 dark:text-gray-600'
                         }`}
                         data-testid={`step-${step.id}`}
                       >
                         {status === 'completed' ? (
-                          <CheckCircle className="w-4 h-4 sm:w-5 sm:h-5 animate-scale-in" />
+                          <CheckCircle className="w-5 h-5" />
                         ) : status === 'active' ? (
-                          <Icon className="w-4 h-4 sm:w-5 sm:h-5 animate-float" />
+                          <Icon className="w-5 h-5" />
                         ) : (
-                          <span className="text-xs sm:text-sm font-bold">{step.id}</span>
+                          <span>{step.id}</span>
                         )}
                       </div>
-                      <span 
-                        className={`text-xs font-medium text-center max-w-16 transition-all duration-500 ${
-                          status === 'active' ? 'text-primary animate-pulse-slow' : 
-                          status === 'completed' ? 'text-success' : 'text-muted-foreground'
-                        }`}
-                      >
+                      <span className={`text-xs font-medium text-center ${
+                        status === 'active' ? 'text-blue-600 dark:text-blue-300' : 
+                        status === 'completed' ? 'text-green-600 dark:text-green-300' : 'text-gray-500 dark:text-gray-400'
+                      }`}>
                         {step.name}
                       </span>
                     </div>
                     {index < steps.length - 1 && (
-                      <div className="relative mx-2 sm:mx-4">
-                        <div className="w-8 sm:w-12 md:w-16 h-1 rounded-full bg-muted" />
+                      <div className="w-16 h-px mx-4 bg-gray-200 dark:bg-gray-700">
                         <div 
-                          className={`absolute top-0 left-0 h-1 rounded-full transition-all duration-700 ease-out progress-line ${
+                          className={`h-full transition-all duration-500 ${
                             step.id < currentStep 
-                              ? 'w-full bg-gradient-to-r from-success to-success/80 shadow-sm animate-slide-in-right' 
-                              : 'w-0 bg-primary'
+                              ? 'w-full bg-green-500' 
+                              : 'w-0 bg-gray-200'
                           }`}
-                          style={{
-                            animationDelay: `${index * 0.2 + 0.3}s`
-                          }}
                         />
                       </div>
                     )}
                   </div>
                 );
               })}
-            </div>
-          </div>
-          
-          {/* Mobile Linear Progress Bar */}
-          <div className="mobile-only">
-            <div className="w-full bg-muted/30 rounded-full h-2 overflow-hidden">
-              <div 
-                className="h-full bg-gradient-to-r from-primary to-primary/80 rounded-full transition-all duration-700 ease-out"
-                style={{ width: `${(currentStep / steps.length) * 100}%` }}
-              />
             </div>
           </div>
         </div>
@@ -299,6 +256,7 @@ export default function Home() {
                     extractedText={extractedText}
                     extractedData={extractedData}
                     onDataChange={handleDataChange}
+                    onNext={handleNextFromExtraction}
                   />
                 </div>
               )}
