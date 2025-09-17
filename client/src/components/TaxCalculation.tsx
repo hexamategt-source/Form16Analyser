@@ -24,111 +24,184 @@ export function TaxCalculation({ calculation, extractedData, additionalInputs }:
 
   return (
     <div className="space-professional mobile-scroll-container">
-      {/* Professional Tax Regime Comparison - Mobile Optimized */}
-      <Card className="card-featured mobile-slide-in mobile-performance-optimized">
-        <CardContent className="card-spacing-mobile">
-          <div className="flex items-center space-x-3 mb-4 sm:mb-6">
-            <div className="bg-primary/10 text-primary p-2 rounded-lg touch-target">
-              <BarChart3 className="w-5 h-5 sm:w-6 sm:h-6" />
+      {/* Stunning Visual Tax Comparison */}
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-50 via-blue-50 to-purple-50 dark:from-slate-900 dark:via-blue-900 dark:to-purple-900 p-8 shadow-2xl border border-white/20">
+        <div className="absolute inset-0 bg-gradient-to-r from-blue-600/10 via-purple-600/10 to-indigo-600/10"></div>
+        <div className="relative">
+          <div className="text-center mb-8">
+            <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-r from-blue-600 to-purple-600 rounded-full mb-4 shadow-lg">
+              <BarChart3 className="w-8 h-8 text-white" />
             </div>
-            <h3 className="heading-section">Tax Regime Comparison</h3>
-          </div>
-          
-          {/* Old Regime Card - Mobile Optimized */}
-          <div className="mb-4 sm:mb-6 p-4 sm:p-6 rounded-lg sm:rounded-xl bg-gradient-to-br from-success-light to-success/5 border border-success/20 shadow-sm" data-testid="card-old-regime">
-            <div className="flex flex-col space-y-2 sm:flex-row sm:items-center sm:justify-between sm:space-y-0 mb-4">
-              <div className="flex items-center space-x-2">
-                <CheckCircle className="w-4 h-4 sm:w-5 sm:h-5 text-success" />
-                <h4 className="text-base sm:text-lg font-semibold text-foreground">Old Regime</h4>
-              </div>
-              <div className="status-success self-start sm:self-auto">With Deductions</div>
-            </div>
-            <div className="space-y-3 sm:space-y-4">
-              <div className="flex justify-between items-center py-2">
-                <span className="text-sm sm:text-base text-muted-foreground font-medium">Taxable Income:</span>
-                <span className="text-base sm:text-lg font-semibold text-foreground break-all" data-testid="text-old-taxable-income">
-                  {formatCurrency(calculation.oldRegime.taxableIncome)}
-                </span>
-              </div>
-              <div className="flex justify-between items-center py-2">
-                <span className="text-sm sm:text-base text-muted-foreground font-medium">Tax Payable:</span>
-                <span className="text-base sm:text-lg font-semibold text-foreground break-all" data-testid="text-old-tax-payable">
-                  {formatCurrency(calculation.oldRegime.taxPayable)}
-                </span>
-              </div>
-              <div className={`flex flex-col space-y-2 sm:flex-row sm:justify-between sm:items-center sm:space-y-0 py-3 px-3 sm:px-4 rounded-lg font-semibold ${
-                calculation.oldRegime.isRefund 
-                  ? 'bg-success/10 text-success border border-success/20' 
-                  : 'bg-destructive/10 text-destructive border border-destructive/20'
-              }`}>
-                <div className="flex items-center space-x-2">
-                  {calculation.oldRegime.isRefund ? <TrendingUp className="w-4 h-4" /> : <TrendingDown className="w-4 h-4" />}
-                  <span className="text-sm sm:text-base">After TDS:</span>
-                </div>
-                <span className="text-base sm:text-lg break-all" data-testid="text-old-after-tds">
-                  {formatCurrency(calculation.oldRegime.afterTDS)} {calculation.oldRegime.isRefund ? 'Refund' : 'Due'}
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* New Regime Card - Mobile Optimized */}
-          <div className="mb-4 sm:mb-6 p-4 sm:p-6 rounded-lg sm:rounded-xl bg-gradient-to-br from-warning-light to-warning/5 border border-warning/20 shadow-sm" data-testid="card-new-regime">
-            <div className="flex flex-col space-y-2 sm:flex-row sm:items-center sm:justify-between sm:space-y-0 mb-4">
-              <div className="flex items-center space-x-2">
-                <Receipt className="w-4 h-4 sm:w-5 sm:h-5 text-warning" />
-                <h4 className="text-base sm:text-lg font-semibold text-foreground">New Regime</h4>
-              </div>
-              <div className="status-warning self-start sm:self-auto">No Deductions</div>
-            </div>
-            <div className="space-y-3 sm:space-y-4">
-              <div className="flex justify-between items-center py-2">
-                <span className="text-sm sm:text-base text-muted-foreground font-medium">Taxable Income:</span>
-                <span className="text-base sm:text-lg font-semibold text-foreground break-all" data-testid="text-new-taxable-income">
-                  {formatCurrency(calculation.newRegime.taxableIncome)}
-                </span>
-              </div>
-              <div className="flex justify-between items-center py-2">
-                <span className="text-sm sm:text-base text-muted-foreground font-medium">Tax Payable:</span>
-                <span className="text-base sm:text-lg font-semibold text-foreground break-all" data-testid="text-new-tax-payable">
-                  {formatCurrency(calculation.newRegime.taxPayable)}
-                </span>
-              </div>
-              <div className={`flex flex-col space-y-2 sm:flex-row sm:justify-between sm:items-center sm:space-y-0 py-3 px-3 sm:px-4 rounded-lg font-semibold ${
-                calculation.newRegime.isRefund 
-                  ? 'bg-success/10 text-success border border-success/20' 
-                  : 'bg-destructive/10 text-destructive border border-destructive/20'
-              }`}>
-                <div className="flex items-center space-x-2">
-                  {calculation.newRegime.isRefund ? <TrendingUp className="w-4 h-4" /> : <TrendingDown className="w-4 h-4" />}
-                  <span className="text-sm sm:text-base">After TDS:</span>
-                </div>
-                <span className="text-base sm:text-lg break-all" data-testid="text-new-after-tds">
-                  {formatCurrency(calculation.newRegime.afterTDS)} {calculation.newRegime.isRefund ? 'Refund' : 'Due'}
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* Recommendation - Mobile Optimized */}
-          <div className="bg-gradient-to-r from-success-light to-success/5 border border-success/20 rounded-lg sm:rounded-xl p-4 sm:p-6 shadow-sm" data-testid="recommendation">
-            <div className="flex flex-col space-y-3 sm:flex-row sm:items-center sm:space-x-3 sm:space-y-0 mb-3">
-              <div className="bg-success/20 p-2 rounded-lg touch-target self-start">
-                <CheckCircle className="w-5 h-5 sm:w-6 sm:h-6 text-success" />
-              </div>
-              <div className="flex-1">
-                <span className="text-base sm:text-lg font-bold text-foreground break-words">
-                  Recommended: {calculation.recommendedRegime === 'old' ? 'Old Regime' : 'New Regime'}
-                </span>
-                <div className="status-success mt-1 self-start sm:self-auto">Optimal Choice</div>
-              </div>
-            </div>
-            <p className="text-sm sm:text-base text-muted-foreground font-medium break-words" data-testid="text-savings">
-              You can save <span className="text-success font-bold text-base sm:text-lg">{formatCurrency(calculation.savings)}</span> by choosing the {calculation.recommendedRegime === 'old' ? 'Old' : 'New'} regime.
+            <h2 className="text-3xl sm:text-4xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent mb-2">
+              Tax Regime Analysis
+            </h2>
+            <p className="text-gray-600 dark:text-gray-300 text-lg">
+              Smart comparison to maximize your savings
             </p>
           </div>
-        </CardContent>
-      </Card>
+          
+          {/* Visual Regime Comparison Cards */}
+          <div className="grid md:grid-cols-2 gap-8 mb-8">
+            {/* Old Regime - Stunning Card */}
+            <div className="relative group" data-testid="card-old-regime">
+              <div className="absolute inset-0 bg-gradient-to-r from-emerald-600 to-green-600 rounded-2xl opacity-75 group-hover:opacity-100 transition-opacity shadow-2xl"></div>
+              <div className="relative bg-white dark:bg-gray-900 rounded-2xl p-8 shadow-xl border border-gray-200 dark:border-gray-700 transition-transform group-hover:scale-105">
+                <div className="flex items-center justify-between mb-6">
+                  <div className="flex items-center space-x-3">
+                    <div className="w-12 h-12 bg-gradient-to-r from-emerald-500 to-green-500 rounded-full flex items-center justify-center shadow-lg">
+                      <CheckCircle className="w-6 h-6 text-white" />
+                    </div>
+                    <div>
+                      <h3 className="text-xl font-bold text-gray-900 dark:text-white">Old Regime</h3>
+                      <p className="text-sm text-emerald-600 font-medium">With Deductions</p>
+                    </div>
+                  </div>
+                  <div className="px-3 py-1 bg-emerald-100 dark:bg-emerald-900 text-emerald-700 dark:text-emerald-300 rounded-full text-sm font-medium">
+                    Traditional
+                  </div>
+                </div>
+                
+                <div className="space-y-6">
+                  <div className="bg-gray-50 dark:bg-gray-800 rounded-xl p-4">
+                    <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Taxable Income</p>
+                    <p className="text-2xl font-bold text-gray-900 dark:text-white" data-testid="text-old-taxable-income">
+                      {formatCurrency(calculation.oldRegime.taxableIncome)}
+                    </p>
+                  </div>
+                  
+                  <div className="bg-gray-50 dark:bg-gray-800 rounded-xl p-4">
+                    <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Tax Payable</p>
+                    <p className="text-2xl font-bold text-gray-900 dark:text-white" data-testid="text-old-tax-payable">
+                      {formatCurrency(calculation.oldRegime.taxPayable)}
+                    </p>
+                  </div>
+                  
+                  <div className={`rounded-xl p-4 ${
+                    calculation.oldRegime.isRefund 
+                      ? 'bg-gradient-to-r from-emerald-50 to-green-50 dark:from-emerald-900/20 dark:to-green-900/20 border border-emerald-200 dark:border-emerald-700' 
+                      : 'bg-gradient-to-r from-red-50 to-rose-50 dark:from-red-900/20 dark:to-rose-900/20 border border-red-200 dark:border-red-700'
+                  }`}>
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center space-x-2">
+                        {calculation.oldRegime.isRefund ? 
+                          <TrendingUp className="w-5 h-5 text-emerald-600" /> : 
+                          <TrendingDown className="w-5 h-5 text-red-600" />
+                        }
+                        <span className="text-sm font-medium text-gray-700 dark:text-gray-300">Net Position</span>
+                      </div>
+                      <div className="text-right">
+                        <p className={`text-xl font-bold ${
+                          calculation.oldRegime.isRefund ? 'text-emerald-600' : 'text-red-600'
+                        }`} data-testid="text-old-after-tds">
+                          {formatCurrency(calculation.oldRegime.afterTDS)}
+                        </p>
+                        <p className="text-sm text-gray-600 dark:text-gray-400">
+                          {calculation.oldRegime.isRefund ? 'Refund Expected' : 'Tax Due'}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* New Regime - Stunning Card */}
+            <div className="relative group" data-testid="card-new-regime">
+              <div className="absolute inset-0 bg-gradient-to-r from-amber-600 to-orange-600 rounded-2xl opacity-75 group-hover:opacity-100 transition-opacity shadow-2xl"></div>
+              <div className="relative bg-white dark:bg-gray-900 rounded-2xl p-8 shadow-xl border border-gray-200 dark:border-gray-700 transition-transform group-hover:scale-105">
+                <div className="flex items-center justify-between mb-6">
+                  <div className="flex items-center space-x-3">
+                    <div className="w-12 h-12 bg-gradient-to-r from-amber-500 to-orange-500 rounded-full flex items-center justify-center shadow-lg">
+                      <Receipt className="w-6 h-6 text-white" />
+                    </div>
+                    <div>
+                      <h3 className="text-xl font-bold text-gray-900 dark:text-white">New Regime</h3>
+                      <p className="text-sm text-amber-600 font-medium">No Deductions</p>
+                    </div>
+                  </div>
+                  <div className="px-3 py-1 bg-amber-100 dark:bg-amber-900 text-amber-700 dark:text-amber-300 rounded-full text-sm font-medium">
+                    Simplified
+                  </div>
+                </div>
+                
+                <div className="space-y-6">
+                  <div className="bg-gray-50 dark:bg-gray-800 rounded-xl p-4">
+                    <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Taxable Income</p>
+                    <p className="text-2xl font-bold text-gray-900 dark:text-white" data-testid="text-new-taxable-income">
+                      {formatCurrency(calculation.newRegime.taxableIncome)}
+                    </p>
+                  </div>
+                  
+                  <div className="bg-gray-50 dark:bg-gray-800 rounded-xl p-4">
+                    <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Tax Payable</p>
+                    <p className="text-2xl font-bold text-gray-900 dark:text-white" data-testid="text-new-tax-payable">
+                      {formatCurrency(calculation.newRegime.taxPayable)}
+                    </p>
+                  </div>
+                  
+                  <div className={`rounded-xl p-4 ${
+                    calculation.newRegime.isRefund 
+                      ? 'bg-gradient-to-r from-emerald-50 to-green-50 dark:from-emerald-900/20 dark:to-green-900/20 border border-emerald-200 dark:border-emerald-700' 
+                      : 'bg-gradient-to-r from-red-50 to-rose-50 dark:from-red-900/20 dark:to-rose-900/20 border border-red-200 dark:border-red-700'
+                  }`}>
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center space-x-2">
+                        {calculation.newRegime.isRefund ? 
+                          <TrendingUp className="w-5 h-5 text-emerald-600" /> : 
+                          <TrendingDown className="w-5 h-5 text-red-600" />
+                        }
+                        <span className="text-sm font-medium text-gray-700 dark:text-gray-300">Net Position</span>
+                      </div>
+                      <div className="text-right">
+                        <p className={`text-xl font-bold ${
+                          calculation.newRegime.isRefund ? 'text-emerald-600' : 'text-red-600'
+                        }`} data-testid="text-new-after-tds">
+                          {formatCurrency(calculation.newRegime.afterTDS)}
+                        </p>
+                        <p className="text-sm text-gray-600 dark:text-gray-400">
+                          {calculation.newRegime.isRefund ? 'Refund Expected' : 'Tax Due'}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      {/* Modern Recommendation Banner */}
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-blue-600 via-purple-600 to-indigo-600 p-8 text-white shadow-2xl mb-8" data-testid="recommendation-banner">
+        <div className="absolute inset-0 bg-gradient-to-r from-blue-600/90 via-purple-600/90 to-indigo-600/90"></div>
+        <div className="relative">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center space-x-4">
+              <div className="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center backdrop-blur-sm">
+                <CheckCircle className="w-7 h-7 text-white" />
+              </div>
+              <div>
+                <h3 className="text-2xl font-bold text-white">
+                  Recommended: {calculation.recommendedRegime === 'old' ? 'Old Regime' : 'New Regime'}
+                </h3>
+                <p className="text-blue-100">Optimal choice for maximum savings</p>
+              </div>
+            </div>
+            <div className="px-4 py-2 bg-white/20 rounded-full backdrop-blur-sm">
+              <span className="text-white font-medium">Best Option</span>
+            </div>
+          </div>
+          <div className="flex items-center space-x-3">
+            <div className="text-4xl font-bold text-white">
+              {formatCurrency(calculation.savings)}
+            </div>
+            <div className="text-blue-100">
+              potential savings by choosing the {calculation.recommendedRegime === 'old' ? 'Old' : 'New'} regime
+            </div>
+          </div>
+        </div>
+      </div>
 
       {/* Summary Cards - Mobile Optimized */}
       <div className="mobile-card-stack sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:gap-4 lg:gap-6">
