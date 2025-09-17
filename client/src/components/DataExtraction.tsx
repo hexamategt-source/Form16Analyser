@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { FileText, DollarSign, ArrowRight } from 'lucide-react';
 import type { ExtractedData } from '@shared/schema';
+import { useState, useCallback } from 'react';
 
 interface DataExtractionProps {
   extractedText: string;
@@ -14,17 +15,58 @@ interface DataExtractionProps {
 }
 
 export function DataExtraction({ extractedText, extractedData, onDataChange, onNext }: DataExtractionProps) {
-  const handleInputChange = (field: keyof ExtractedData, value: string) => {
-    const numericValue = parseFloat(value) || 0;
+  const [focusedField, setFocusedField] = useState<string | null>(null);
+  const [tempValues, setTempValues] = useState<Record<string, string>>({});
+
+  // Format currency for display (Indian format with commas)
+  const formatCurrency = useCallback((value: number): string => {
+    if (value === 0) return '';
+    return value.toLocaleString('en-IN');
+  }, []);
+
+  // Parse user input and handle currency formatting
+  const handleInputChange = useCallback((field: keyof ExtractedData, value: string) => {
+    // Store raw input for focused field
+    setTempValues(prev => ({ ...prev, [field]: value }));
+    
+    // Clean and parse the value
+    const cleanValue = value.replace(/[^0-9]/g, '');
+    const numericValue = cleanValue ? parseInt(cleanValue, 10) : 0;
+    
+    // Update the actual state
     onDataChange({
       ...extractedData,
       [field]: numericValue,
     });
-  };
+  }, [extractedData, onDataChange]);
 
-  const formatCurrency = (value: number) => {
-    return value > 0 ? `₹${value.toLocaleString()}` : '';
-  };
+  const handleFocus = useCallback((field: string) => {
+    setFocusedField(field);
+    // Set raw numeric value when focused
+    const value = extractedData[field as keyof ExtractedData] as number;
+    if (value > 0) {
+      setTempValues(prev => ({ ...prev, [field]: value.toString() }));
+    }
+  }, [extractedData]);
+
+  const handleBlur = useCallback((field: string) => {
+    setFocusedField(null);
+    // Clear temp value when unfocused
+    setTempValues(prev => {
+      const newValues = { ...prev };
+      delete newValues[field];
+      return newValues;
+    });
+  }, []);
+
+  // Get display value for input
+  const getDisplayValue = useCallback((field: keyof ExtractedData): string => {
+    if (focusedField === field) {
+      return tempValues[field] || '';
+    }
+    const value = extractedData[field] as number;
+    return formatCurrency(value);
+  }, [focusedField, tempValues, extractedData, formatCurrency]);
 
   return (
     <div className="space-professional mobile-scroll-container">
@@ -66,9 +108,13 @@ export function DataExtraction({ extractedText, extractedData, onDataChange, onN
               <Input
                 id="grossSalary"
                 type="text"
-                value={formatCurrency(extractedData.grossSalary)}
-                onChange={(e) => handleInputChange('grossSalary', e.target.value.replace(/[₹,]/g, ''))}
-                placeholder="Enter gross salary"
+                inputMode="numeric"
+                pattern="[0-9,]*"
+                value={getDisplayValue('grossSalary')}
+                onChange={(e) => handleInputChange('grossSalary', e.target.value)}
+                onFocus={() => handleFocus('grossSalary')}
+                onBlur={() => handleBlur('grossSalary')}
+                placeholder="Enter gross salary (e.g., 1200000)"
                 className="form-input mobile-touch-feedback"
                 data-testid="input-gross-salary"
               />
@@ -79,9 +125,13 @@ export function DataExtraction({ extractedText, extractedData, onDataChange, onN
               <Input
                 id="basicSalary"
                 type="text"
-                value={formatCurrency(extractedData.basicSalary)}
-                onChange={(e) => handleInputChange('basicSalary', e.target.value.replace(/[₹,]/g, ''))}
-                placeholder="Enter basic salary"
+                inputMode="numeric"
+                pattern="[0-9,]*"
+                value={getDisplayValue('basicSalary')}
+                onChange={(e) => handleInputChange('basicSalary', e.target.value)}
+                onFocus={() => handleFocus('basicSalary')}
+                onBlur={() => handleBlur('basicSalary')}
+                placeholder="Enter basic salary (e.g., 800000)"
                 className="form-input mobile-touch-feedback"
                 data-testid="input-basic-salary"
               />
@@ -93,9 +143,13 @@ export function DataExtraction({ extractedText, extractedData, onDataChange, onN
               <Input
                 id="tdsDeducted"
                 type="text"
-                value={formatCurrency(extractedData.tdsDeducted)}
-                onChange={(e) => handleInputChange('tdsDeducted', e.target.value.replace(/[₹,]/g, ''))}
-                placeholder="Enter TDS amount"
+                inputMode="numeric"
+                pattern="[0-9,]*"
+                value={getDisplayValue('tdsDeducted')}
+                onChange={(e) => handleInputChange('tdsDeducted', e.target.value)}
+                onFocus={() => handleFocus('tdsDeducted')}
+                onBlur={() => handleBlur('tdsDeducted')}
+                placeholder="Enter TDS amount (e.g., 120000)"
                 className="form-input mobile-touch-feedback"
                 data-testid="input-tds-deducted"
               />
@@ -106,9 +160,13 @@ export function DataExtraction({ extractedText, extractedData, onDataChange, onN
               <Input
                 id="section80CDeductions"
                 type="text"
-                value={formatCurrency(extractedData.section80CDeductions)}
-                onChange={(e) => handleInputChange('section80CDeductions', e.target.value.replace(/[₹,]/g, ''))}
-                placeholder="Enter 80C deductions"
+                inputMode="numeric"
+                pattern="[0-9,]*"
+                value={getDisplayValue('section80CDeductions')}
+                onChange={(e) => handleInputChange('section80CDeductions', e.target.value)}
+                onFocus={() => handleFocus('section80CDeductions')}
+                onBlur={() => handleBlur('section80CDeductions')}
+                placeholder="Enter 80C deductions (e.g., 100000)"
                 className="form-input mobile-touch-feedback"
                 data-testid="input-80c-deductions"
               />
@@ -119,9 +177,13 @@ export function DataExtraction({ extractedText, extractedData, onDataChange, onN
               <Input
                 id="standardDeduction"
                 type="text"
-                value={formatCurrency(extractedData.standardDeduction)}
-                onChange={(e) => handleInputChange('standardDeduction', e.target.value.replace(/[₹,]/g, ''))}
-                placeholder="Enter standard deduction"
+                inputMode="numeric"
+                pattern="[0-9,]*"
+                value={getDisplayValue('standardDeduction')}
+                onChange={(e) => handleInputChange('standardDeduction', e.target.value)}
+                onFocus={() => handleFocus('standardDeduction')}
+                onBlur={() => handleBlur('standardDeduction')}
+                placeholder="Enter standard deduction (e.g., 50000)"
                 className="form-input mobile-touch-feedback"
                 data-testid="input-standard-deduction"
               />
@@ -132,9 +194,13 @@ export function DataExtraction({ extractedText, extractedData, onDataChange, onN
               <Input
                 id="allowances"
                 type="text"
-                value={formatCurrency(extractedData.allowances)}
-                onChange={(e) => handleInputChange('allowances', e.target.value.replace(/[₹,]/g, ''))}
-                placeholder="Enter allowances"
+                inputMode="numeric"
+                pattern="[0-9,]*"
+                value={getDisplayValue('allowances')}
+                onChange={(e) => handleInputChange('allowances', e.target.value)}
+                onFocus={() => handleFocus('allowances')}
+                onBlur={() => handleBlur('allowances')}
+                placeholder="Enter allowances (e.g., 50000)"
                 className="form-input mobile-touch-feedback"
                 data-testid="input-allowances"
               />
@@ -145,9 +211,13 @@ export function DataExtraction({ extractedText, extractedData, onDataChange, onN
               <Input
                 id="otherIncome"
                 type="text"
-                value={formatCurrency(extractedData.otherIncome)}
-                onChange={(e) => handleInputChange('otherIncome', e.target.value.replace(/[₹,]/g, ''))}
-                placeholder="Enter other income"
+                inputMode="numeric"
+                pattern="[0-9,]*"
+                value={getDisplayValue('otherIncome')}
+                onChange={(e) => handleInputChange('otherIncome', e.target.value)}
+                onFocus={() => handleFocus('otherIncome')}
+                onBlur={() => handleBlur('otherIncome')}
+                placeholder="Enter other income (e.g., 20000)"
                 className="form-input mobile-touch-feedback"
                 data-testid="input-other-income"
               />
