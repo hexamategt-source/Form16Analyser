@@ -203,8 +203,9 @@ export function TaxCalculation({ calculation, extractedData, additionalInputs }:
         </div>
       </div>
 
-      {/* Summary Cards - Mobile Optimized */}
-      <div className="mobile-card-stack sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:gap-4 lg:gap-6">
+      {/* Summary Cards - Mobile Optimized and Centered */}
+      <div className="w-full max-w-6xl mx-auto">
+        <div className="mobile-card-stack sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:gap-4 lg:gap-6">
         <div className="card-professional mobile-touch-feedback mobile-performance-optimized" data-testid="card-total-income">
           <div className="card-spacing-mobile">
             <div className="flex items-center justify-between">
@@ -315,6 +316,7 @@ export function TaxCalculation({ calculation, extractedData, additionalInputs }:
             </ul>
           </div>
         </div>
+      </div>
       </div>
     </div>
   );
