@@ -70,20 +70,21 @@ export async function extractTextFromPDF(file: File): Promise<string> {
 }
 
 export function parseFinancialData(text: string): ExtractedData {
-  // Improved regex patterns for extracting financial data
+  // Enhanced regex patterns to handle both ₹ and Rs. formats with decimal places
   const patterns = {
-    grossSalary: /(?:gross\s*salary|total\s*income)[\s:]*₹?\s*([0-9,]+)/i,
-    basicSalary: /(?:basic\s*salary)[\s:]*₹?\s*([0-9,]+)/i,
-    tdsDeducted: /(?:tax\s*deducted.*?|tds)[\s:]*₹?\s*([0-9,]+)/i,
-    section80C: /(?:80c|section\s*80c)[\s:]*₹?\s*([0-9,]+)/i,
-    standardDeduction: /(?:standard\s*deduction)[\s:]*₹?\s*([0-9,]+)/i,
-    allowances: /(?:allowance|exemption)[\s:]*₹?\s*([0-9,]+)/i,
-    hra: /(?:hra|house\s*rent\s*allowance)[\s:]*₹?\s*([0-9,]+)/i,
+    grossSalary: /(?:gross\s*salary|total\s*income)[\s:]*(?:₹|rs\.?)\s*([0-9,]+)(?:\.\d{2})?/i,
+    basicSalary: /(?:basic\s*salary|salary\s*under\s*section\s*17\(1\))[\s:]*(?:₹|rs\.?)\s*([0-9,]+)(?:\.\d{2})?/i,
+    tdsDeducted: /(?:tax\s*deducted\s*at\s*source|tds)[\s:]*(?:₹|rs\.?)\s*([0-9,]+)(?:\.\d{2})?/i,
+    section80C: /(?:section\s*80c|80c)[\s\(\)a-z,]*[\s:]*(?:₹|rs\.?)\s*([0-9,]+)(?:\.\d{2})?/i,
+    standardDeduction: /(?:standard\s*deduction)[\s:]*(?:₹|rs\.?)\s*([0-9,]+)(?:\.\d{2})?/i,
+    allowances: /(?:allowances?\s*exempt|hra)[\s\w]*[\s:]*(?:₹|rs\.?)\s*([0-9,]+)(?:\.\d{2})?/i,
+    hra: /(?:hra|house\s*rent\s*allowance)[\s:]*(?:₹|rs\.?)\s*([0-9,]+)(?:\.\d{2})?/i,
   };
 
   const extractAmount = (pattern: RegExp): number => {
     const match = text.match(pattern);
     if (match && match[1]) {
+      // Remove commas and parse as integer
       return parseInt(match[1].replace(/,/g, '')) || 0;
     }
     return 0;
