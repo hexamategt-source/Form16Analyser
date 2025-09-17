@@ -111,19 +111,74 @@ function calculateNewRegimeTax(extractedData: ExtractedData, additionalInputs: A
   };
 }
 
-export function calculateTax(extractedData: ExtractedData, additionalInputs: AdditionalInputs): TaxCalculation {
-  const oldRegime = calculateOldRegimeTax(extractedData, additionalInputs);
-  const newRegime = calculateNewRegimeTax(extractedData, additionalInputs);
-  
-  const recommendedRegime = oldRegime.taxPayable <= newRegime.taxPayable ? 'old' : 'new';
-  const savings = Math.abs(oldRegime.taxPayable - newRegime.taxPayable);
-  
+// Helper function to ensure all values are finite numbers
+function sanitizeNumber(value: number): number {
+  if (!Number.isFinite(value) || isNaN(value)) {
+    console.warn('Sanitizing invalid number:', value, 'to 0');
+    return 0;
+  }
+  return Math.max(0, value); // Ensure non-negative
+}
+
+// Helper function to sanitize calculation results
+function sanitizeCalculationResult(result: {
+  taxableIncome: number;
+  taxPayable: number;
+  afterTDS: number;
+  isRefund: boolean;
+}) {
   return {
-    oldRegime,
-    newRegime,
-    recommendedRegime,
-    savings,
+    taxableIncome: sanitizeNumber(result.taxableIncome),
+    taxPayable: sanitizeNumber(result.taxPayable),
+    afterTDS: Number.isFinite(result.afterTDS) ? result.afterTDS : 0,
+    isRefund: result.isRefund
   };
+}
+
+export function calculateTax(extractedData: ExtractedData, additionalInputs: AdditionalInputs): TaxCalculation {
+  try {
+    // Sanitize input data to prevent NaN/undefined issues
+    const sanitizedExtracted = {
+      ...extractedData,
+      grossSalary: sanitizeNumber(extractedData.grossSalary),
+      basicSalary: sanitizeNumber(extractedData.basicSalary),
+      tdsDeducted: sanitizeNumber(extractedData.tdsDeducted),
+      section80CDeductions: sanitizeNumber(extractedData.section80CDeductions),
+      standardDeduction: sanitizeNumber(extractedData.standardDeduction),
+      allowances: sanitizeNumber(extractedData.allowances),
+      otherIncome: sanitizeNumber(extractedData.otherIncome),
+    };
+
+    const sanitizedAdditional = {
+      ...additionalInputs,
+      additional80C: sanitizeNumber(additionalInputs.additional80C),
+      homeLoanInterest: sanitizeNumber(additionalInputs.homeLoanInterest),
+      employeeNpsContributions: sanitizeNumber(additionalInputs.employeeNpsContributions),
+      employerNpsContributions: sanitizeNumber(additionalInputs.employerNpsContributions),
+      medicalInsurance: sanitizeNumber(additionalInputs.medicalInsurance),
+      section80D: sanitizeNumber(additionalInputs.section80D),
+      section80G: sanitizeNumber(additionalInputs.section80G),
+    };
+
+    const oldRegime = sanitizeCalculationResult(calculateOldRegimeTax(sanitizedExtracted, sanitizedAdditional));
+    const newRegime = sanitizeCalculationResult(calculateNewRegimeTax(sanitizedExtracted, sanitizedAdditional));
+    
+    const recommendedRegime: 'old' | 'new' = oldRegime.taxPayable <= newRegime.taxPayable ? 'old' : 'new';
+    const savings = sanitizeNumber(Math.abs(oldRegime.taxPayable - newRegime.taxPayable));
+    
+    const result = {
+      oldRegime,
+      newRegime,
+      recommendedRegime,
+      savings,
+    };
+
+    console.log('Tax calculation completed successfully:', result);
+    return result;
+  } catch (error) {
+    console.error('Error in calculateTax:', error);
+    throw new Error(`Tax calculation failed: ${error instanceof Error ? error.message : 'Unknown error'}`);
+  }
 }
 
 export function getTaxSavingTips(extractedData: ExtractedData, additionalInputs: AdditionalInputs): string[] {
