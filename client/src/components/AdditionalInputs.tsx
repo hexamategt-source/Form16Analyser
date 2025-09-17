@@ -1,0 +1,121 @@
+import { Card, CardContent } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Button } from '@/components/ui/button';
+import type { AdditionalInputs } from '@shared/schema';
+
+interface AdditionalInputsProps {
+  inputs: AdditionalInputs;
+  onInputsChange: (inputs: AdditionalInputs) => void;
+  onCalculate: () => void;
+}
+
+export function AdditionalInputs({ inputs, onInputsChange, onCalculate }: AdditionalInputsProps) {
+  const handleInputChange = (field: keyof AdditionalInputs, value: string) => {
+    const numericValue = parseFloat(value) || 0;
+    onInputsChange({
+      ...inputs,
+      [field]: numericValue,
+    });
+  };
+
+  const formatCurrency = (value: number) => {
+    return value > 0 ? `₹${value.toLocaleString()}` : '';
+  };
+
+  return (
+    <Card>
+      <CardContent className="pt-6">
+        <h3 className="text-lg font-semibold text-foreground mb-4">Additional Investment Details</h3>
+        
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="space-y-2">
+            <Label htmlFor="additional80C" className="text-sm font-medium">Additional 80C Investments</Label>
+            <Input
+              id="additional80C"
+              type="text"
+              value={formatCurrency(inputs.additional80C)}
+              onChange={(e) => handleInputChange('additional80C', e.target.value.replace(/[₹,]/g, ''))}
+              placeholder="Enter amount"
+              data-testid="input-additional-80c"
+            />
+            <p className="text-xs text-muted-foreground">PPF, ELSS, NSC, etc.</p>
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="homeLoanInterest" className="text-sm font-medium">Home Loan Interest</Label>
+            <Input
+              id="homeLoanInterest"
+              type="text"
+              value={formatCurrency(inputs.homeLoanInterest)}
+              onChange={(e) => handleInputChange('homeLoanInterest', e.target.value.replace(/[₹,]/g, ''))}
+              placeholder="Enter amount"
+              data-testid="input-home-loan-interest"
+            />
+            <p className="text-xs text-muted-foreground">Section 24(b) deduction</p>
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="npsContributions" className="text-sm font-medium">NPS Contributions</Label>
+            <Input
+              id="npsContributions"
+              type="text"
+              value={formatCurrency(inputs.npsContributions)}
+              onChange={(e) => handleInputChange('npsContributions', e.target.value.replace(/[₹,]/g, ''))}
+              placeholder="Enter amount"
+              data-testid="input-nps-contributions"
+            />
+            <p className="text-xs text-muted-foreground">Section 80CCD(1B)</p>
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="medicalInsurance" className="text-sm font-medium">Medical Insurance Premium</Label>
+            <Input
+              id="medicalInsurance"
+              type="text"
+              value={formatCurrency(inputs.medicalInsurance)}
+              onChange={(e) => handleInputChange('medicalInsurance', e.target.value.replace(/[₹,]/g, ''))}
+              placeholder="Enter amount"
+              data-testid="input-medical-insurance"
+            />
+            <p className="text-xs text-muted-foreground">Section 80D</p>
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="section80D" className="text-sm font-medium">Other 80D Deductions</Label>
+            <Input
+              id="section80D"
+              type="text"
+              value={formatCurrency(inputs.section80D)}
+              onChange={(e) => handleInputChange('section80D', e.target.value.replace(/[₹,]/g, ''))}
+              placeholder="Enter amount"
+              data-testid="input-section-80d"
+            />
+            <p className="text-xs text-muted-foreground">Health checkups, etc.</p>
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="section80G" className="text-sm font-medium">Donations (80G)</Label>
+            <Input
+              id="section80G"
+              type="text"
+              value={formatCurrency(inputs.section80G)}
+              onChange={(e) => handleInputChange('section80G', e.target.value.replace(/[₹,]/g, ''))}
+              placeholder="Enter amount"
+              data-testid="input-section-80g"
+            />
+            <p className="text-xs text-muted-foreground">Charitable donations</p>
+          </div>
+        </div>
+
+        <Button 
+          className="mt-6 bg-primary text-primary-foreground hover:bg-primary/90" 
+          onClick={onCalculate}
+          data-testid="button-calculate-tax"
+        >
+          Calculate Tax
+        </Button>
+      </CardContent>
+    </Card>
+  );
+}
