@@ -62,14 +62,14 @@ export function TaxCalculation({ calculation, extractedData, additionalInputs }:
                 </div>
                 
                 <div className="space-y-6">
-                  <div className="bg-gray-50 dark:bg-gray-800 rounded-xl p-4">
+                  <div className="bg-gray-50 dark:bg-gray-800 rounded-xl p-4 text-center">
                     <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Taxable Income</p>
                     <p className="text-2xl font-bold text-gray-900 dark:text-white" data-testid="text-old-taxable-income">
                       {formatCurrency(calculation.oldRegime.taxableIncome)}
                     </p>
                   </div>
                   
-                  <div className="bg-gray-50 dark:bg-gray-800 rounded-xl p-4">
+                  <div className="bg-gray-50 dark:bg-gray-800 rounded-xl p-4 text-center">
                     <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Tax Payable</p>
                     <p className="text-2xl font-bold text-gray-900 dark:text-white" data-testid="text-old-tax-payable">
                       {formatCurrency(calculation.oldRegime.taxPayable)}
@@ -125,14 +125,14 @@ export function TaxCalculation({ calculation, extractedData, additionalInputs }:
                 </div>
                 
                 <div className="space-y-6">
-                  <div className="bg-gray-50 dark:bg-gray-800 rounded-xl p-4">
+                  <div className="bg-gray-50 dark:bg-gray-800 rounded-xl p-4 text-center">
                     <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Taxable Income</p>
                     <p className="text-2xl font-bold text-gray-900 dark:text-white" data-testid="text-new-taxable-income">
                       {formatCurrency(calculation.newRegime.taxableIncome)}
                     </p>
                   </div>
                   
-                  <div className="bg-gray-50 dark:bg-gray-800 rounded-xl p-4">
+                  <div className="bg-gray-50 dark:bg-gray-800 rounded-xl p-4 text-center">
                     <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Tax Payable</p>
                     <p className="text-2xl font-bold text-gray-900 dark:text-white" data-testid="text-new-tax-payable">
                       {formatCurrency(calculation.newRegime.taxPayable)}
