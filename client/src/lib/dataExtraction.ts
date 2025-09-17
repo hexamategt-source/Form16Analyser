@@ -40,13 +40,15 @@ export async function extractTextFromPDF(file: File): Promise<string> {
 }
 
 export function parseFinancialData(text: string): ExtractedData {
-  // Regex patterns for extracting financial data
+  // Improved regex patterns for extracting financial data
   const patterns = {
     grossSalary: /(?:gross\s*salary|total\s*income)[\s:]*₹?\s*([0-9,]+)/i,
-    tdsDeducted: /(?:tax\s*deducted|tds)[\s:]*₹?\s*([0-9,]+)/i,
+    basicSalary: /(?:basic\s*salary)[\s:]*₹?\s*([0-9,]+)/i,
+    tdsDeducted: /(?:tax\s*deducted.*?|tds)[\s:]*₹?\s*([0-9,]+)/i,
     section80C: /(?:80c|section\s*80c)[\s:]*₹?\s*([0-9,]+)/i,
     standardDeduction: /(?:standard\s*deduction)[\s:]*₹?\s*([0-9,]+)/i,
     allowances: /(?:allowance|exemption)[\s:]*₹?\s*([0-9,]+)/i,
+    hra: /(?:hra|house\s*rent\s*allowance)[\s:]*₹?\s*([0-9,]+)/i,
   };
 
   const extractAmount = (pattern: RegExp): number => {
@@ -59,11 +61,11 @@ export function parseFinancialData(text: string): ExtractedData {
 
   return {
     grossSalary: extractAmount(patterns.grossSalary),
-    basicSalary: 0, // Will be manually entered for NPS calculations
+    basicSalary: extractAmount(patterns.basicSalary), // Now extracted from document
     tdsDeducted: extractAmount(patterns.tdsDeducted),
     section80CDeductions: extractAmount(patterns.section80C),
     standardDeduction: extractAmount(patterns.standardDeduction) || 50000, // Default standard deduction
-    allowances: extractAmount(patterns.allowances),
+    allowances: extractAmount(patterns.allowances) || extractAmount(patterns.hra), // Use HRA if allowances not found
     otherIncome: 0,
   };
 }
