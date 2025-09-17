@@ -23,7 +23,7 @@ export function TaxCalculation({ calculation, extractedData, additionalInputs }:
     additionalInputs.medicalInsurance + additionalInputs.section80D + additionalInputs.section80G;
 
   return (
-    <div className="space-professional mobile-scroll-container">
+    <div className="space-professional mobile-scroll-container w-full max-w-7xl mx-auto px-4">
       {/* Stunning Visual Tax Comparison */}
       <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-50 via-blue-50 to-purple-50 dark:from-slate-900 dark:via-blue-900 dark:to-purple-900 p-8 shadow-2xl border border-white/20">
         <div className="absolute inset-0 bg-gradient-to-r from-blue-600/10 via-purple-600/10 to-indigo-600/10"></div>
@@ -81,15 +81,15 @@ export function TaxCalculation({ calculation, extractedData, additionalInputs }:
                       ? 'bg-gradient-to-r from-emerald-50 to-green-50 dark:from-emerald-900/20 dark:to-green-900/20 border border-emerald-200 dark:border-emerald-700' 
                       : 'bg-gradient-to-r from-red-50 to-rose-50 dark:from-red-900/20 dark:to-rose-900/20 border border-red-200 dark:border-red-700'
                   }`}>
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center space-x-2">
+                    <div className="text-center">
+                      <div className="flex items-center justify-center space-x-2 mb-2">
                         {calculation.oldRegime.isRefund ? 
                           <TrendingUp className="w-5 h-5 text-emerald-600" /> : 
                           <TrendingDown className="w-5 h-5 text-red-600" />
                         }
                         <span className="text-sm font-medium text-gray-700 dark:text-gray-300">Net Position</span>
                       </div>
-                      <div className="text-right">
+                      <div className="text-center">
                         <p className={`text-xl font-bold ${
                           calculation.oldRegime.isRefund ? 'text-emerald-600' : 'text-red-600'
                         }`} data-testid="text-old-after-tds">
@@ -144,15 +144,15 @@ export function TaxCalculation({ calculation, extractedData, additionalInputs }:
                       ? 'bg-gradient-to-r from-emerald-50 to-green-50 dark:from-emerald-900/20 dark:to-green-900/20 border border-emerald-200 dark:border-emerald-700' 
                       : 'bg-gradient-to-r from-red-50 to-rose-50 dark:from-red-900/20 dark:to-rose-900/20 border border-red-200 dark:border-red-700'
                   }`}>
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center space-x-2">
+                    <div className="text-center">
+                      <div className="flex items-center justify-center space-x-2 mb-2">
                         {calculation.newRegime.isRefund ? 
                           <TrendingUp className="w-5 h-5 text-emerald-600" /> : 
                           <TrendingDown className="w-5 h-5 text-red-600" />
                         }
                         <span className="text-sm font-medium text-gray-700 dark:text-gray-300">Net Position</span>
                       </div>
-                      <div className="text-right">
+                      <div className="text-center">
                         <p className={`text-xl font-bold ${
                           calculation.newRegime.isRefund ? 'text-emerald-600' : 'text-red-600'
                         }`} data-testid="text-new-after-tds">
@@ -176,19 +176,15 @@ export function TaxCalculation({ calculation, extractedData, additionalInputs }:
       <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-blue-600 via-purple-600 to-indigo-600 p-8 text-white shadow-2xl mb-8" data-testid="recommendation-banner">
         <div className="absolute inset-0 bg-gradient-to-r from-blue-600/90 via-purple-600/90 to-indigo-600/90"></div>
         <div className="relative">
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center space-x-4">
-              <div className="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center backdrop-blur-sm">
-                <CheckCircle className="w-7 h-7 text-white" />
-              </div>
-              <div>
-                <h3 className="text-2xl font-bold text-white">
-                  Recommended: {calculation.recommendedRegime === 'old' ? 'Old Regime' : 'New Regime'}
-                </h3>
-                <p className="text-blue-100">Optimal choice for maximum savings</p>
-              </div>
+          <div className="text-center mb-6">
+            <div className="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center backdrop-blur-sm mx-auto mb-4">
+              <CheckCircle className="w-7 h-7 text-white" />
             </div>
-            <div className="px-4 py-2 bg-white/20 rounded-full backdrop-blur-sm">
+            <h3 className="text-2xl font-bold text-white mb-2">
+              Recommended: {calculation.recommendedRegime === 'old' ? 'Old Regime' : 'New Regime'}
+            </h3>
+            <p className="text-blue-100 mb-3">Optimal choice for maximum savings</p>
+            <div className="inline-block px-4 py-2 bg-white/20 rounded-full backdrop-blur-sm">
               <span className="text-white font-medium">Best Option</span>
             </div>
           </div>
@@ -207,81 +203,65 @@ export function TaxCalculation({ calculation, extractedData, additionalInputs }:
       <div className="w-full max-w-6xl mx-auto">
         <div className="mobile-card-stack sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:gap-4 lg:gap-6">
         <div className="card-professional mobile-touch-feedback mobile-performance-optimized" data-testid="card-total-income">
-          <div className="card-spacing-mobile">
-            <div className="flex items-center justify-between">
-              <div className="flex-1 min-w-0">
-                <p className="text-xs sm:text-sm font-medium text-muted-foreground mb-2">Total Income</p>
-                <p className="text-lg sm:text-2xl font-bold text-foreground break-all">{formatCurrency(totalIncome)}</p>
-              </div>
-              <div className="w-12 h-12 sm:w-14 sm:h-14 bg-primary/10 rounded-lg sm:rounded-xl flex items-center justify-center flex-shrink-0">
-                <DollarSign className="w-6 h-6 sm:w-7 sm:h-7 text-primary" />
-              </div>
+          <div className="card-spacing-mobile text-center">
+            <div className="w-12 h-12 sm:w-14 sm:h-14 bg-primary/10 rounded-lg sm:rounded-xl flex items-center justify-center mx-auto mb-3">
+              <DollarSign className="w-6 h-6 sm:w-7 sm:h-7 text-primary" />
             </div>
+            <p className="text-xs sm:text-sm font-medium text-muted-foreground mb-2">Total Income</p>
+            <p className="text-lg sm:text-2xl font-bold text-foreground">{formatCurrency(totalIncome)}</p>
           </div>
         </div>
 
         <div className="card-professional mobile-touch-feedback mobile-performance-optimized" data-testid="card-total-deductions">
-          <div className="card-spacing-mobile">
-            <div className="flex items-center justify-between">
-              <div className="flex-1 min-w-0">
-                <p className="text-xs sm:text-sm font-medium text-muted-foreground mb-2">Total Deductions</p>
-                <p className="text-lg sm:text-2xl font-bold text-foreground break-all">{formatCurrency(totalDeductions)}</p>
-              </div>
-              <div className="w-12 h-12 sm:w-14 sm:h-14 bg-success/10 rounded-lg sm:rounded-xl flex items-center justify-center flex-shrink-0">
-                <TrendingDown className="w-6 h-6 sm:w-7 sm:h-7 text-success" />
-              </div>
+          <div className="card-spacing-mobile text-center">
+            <div className="w-12 h-12 sm:w-14 sm:h-14 bg-success/10 rounded-lg sm:rounded-xl flex items-center justify-center mx-auto mb-3">
+              <TrendingDown className="w-6 h-6 sm:w-7 sm:h-7 text-success" />
             </div>
+            <p className="text-xs sm:text-sm font-medium text-muted-foreground mb-2">Total Deductions</p>
+            <p className="text-lg sm:text-2xl font-bold text-foreground">{formatCurrency(totalDeductions)}</p>
           </div>
         </div>
 
         <div className="card-professional mobile-touch-feedback mobile-performance-optimized" data-testid="card-tds-paid">
-          <div className="card-spacing-mobile">
-            <div className="flex items-center justify-between">
-              <div className="flex-1 min-w-0">
-                <p className="text-xs sm:text-sm font-medium text-muted-foreground mb-2">TDS Paid</p>
-                <p className="text-lg sm:text-2xl font-bold text-foreground break-all">{formatCurrency(extractedData.tdsDeducted)}</p>
-              </div>
-              <div className="w-12 h-12 sm:w-14 sm:h-14 bg-warning/10 rounded-lg sm:rounded-xl flex items-center justify-center flex-shrink-0">
-                <Receipt className="w-6 h-6 sm:w-7 sm:h-7 text-warning" />
-              </div>
+          <div className="card-spacing-mobile text-center">
+            <div className="w-12 h-12 sm:w-14 sm:h-14 bg-warning/10 rounded-lg sm:rounded-xl flex items-center justify-center mx-auto mb-3">
+              <Receipt className="w-6 h-6 sm:w-7 sm:h-7 text-warning" />
             </div>
+            <p className="text-xs sm:text-sm font-medium text-muted-foreground mb-2">TDS Paid</p>
+            <p className="text-lg sm:text-2xl font-bold text-foreground">{formatCurrency(extractedData.tdsDeducted)}</p>
           </div>
         </div>
 
         <div className="card-professional mobile-touch-feedback mobile-performance-optimized" data-testid="card-expected-refund">
-          <div className="card-spacing-mobile">
-            <div className="flex items-center justify-between">
-              <div className="flex-1 min-w-0">
-                <p className="text-xs sm:text-sm font-medium text-muted-foreground mb-2">
-                  {calculation.recommendedRegime === 'old' 
-                    ? (calculation.oldRegime.isRefund ? 'Expected Refund' : 'Tax Due')
-                    : (calculation.newRegime.isRefund ? 'Expected Refund' : 'Tax Due')
-                  }
-                </p>
-                <p className={`text-lg sm:text-2xl font-bold break-all ${
-                  (calculation.recommendedRegime === 'old' ? calculation.oldRegime.isRefund : calculation.newRegime.isRefund)
-                    ? 'text-success' 
-                    : 'text-destructive'
-                }`}>
-                  {formatCurrency(
-                    calculation.recommendedRegime === 'old' 
-                      ? calculation.oldRegime.afterTDS 
-                      : calculation.newRegime.afterTDS
-                  )}
-                </p>
-              </div>
-              <div className={`w-12 h-12 sm:w-14 sm:h-14 rounded-lg sm:rounded-xl flex items-center justify-center flex-shrink-0 ${
+          <div className="card-spacing-mobile text-center">
+            <div className={`w-12 h-12 sm:w-14 sm:h-14 rounded-lg sm:rounded-xl flex items-center justify-center mx-auto mb-3 ${
+              (calculation.recommendedRegime === 'old' ? calculation.oldRegime.isRefund : calculation.newRegime.isRefund)
+                ? 'bg-success/10' 
+                : 'bg-destructive/10'
+            }`}>
+              <HandCoins className={`w-6 h-6 sm:w-7 sm:h-7 ${
                 (calculation.recommendedRegime === 'old' ? calculation.oldRegime.isRefund : calculation.newRegime.isRefund)
-                  ? 'bg-success/10' 
-                  : 'bg-destructive/10'
-              }`}>
-                <HandCoins className={`w-6 h-6 sm:w-7 sm:h-7 ${
-                  (calculation.recommendedRegime === 'old' ? calculation.oldRegime.isRefund : calculation.newRegime.isRefund)
-                    ? 'text-success' 
-                    : 'text-destructive'
-                }`} />
-              </div>
+                  ? 'text-success' 
+                  : 'text-destructive'
+              }`} />
             </div>
+            <p className="text-xs sm:text-sm font-medium text-muted-foreground mb-2">
+              {calculation.recommendedRegime === 'old' 
+                ? (calculation.oldRegime.isRefund ? 'Expected Refund' : 'Tax Due')
+                : (calculation.newRegime.isRefund ? 'Expected Refund' : 'Tax Due')
+              }
+            </p>
+            <p className={`text-lg sm:text-2xl font-bold ${
+              (calculation.recommendedRegime === 'old' ? calculation.oldRegime.isRefund : calculation.newRegime.isRefund)
+                ? 'text-success' 
+                : 'text-destructive'
+            }`}>
+              {formatCurrency(
+                calculation.recommendedRegime === 'old' 
+                  ? calculation.oldRegime.afterTDS 
+                  : calculation.newRegime.afterTDS
+              )}
+            </p>
           </div>
         </div>
       </div>
