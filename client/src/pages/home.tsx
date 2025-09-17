@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Calculator, CheckCircle, FileText, DollarSign, BarChart3, PlayCircle } from 'lucide-react';
 import { FileUpload } from '@/components/FileUpload';
 import { DataExtraction } from '@/components/DataExtraction';
@@ -9,7 +9,7 @@ import { SavedSessions } from '@/components/SavedSessions';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { calculateTax } from '@/lib/taxCalculation';
+import { calculateTax, runAllTaxTests } from '@/lib/taxCalculation';
 import { extractedDataSchema } from '@shared/schema';
 import { autoSaveSession } from '@/lib/localStorage';
 import { useToast } from '@/hooks/use-toast';
@@ -63,6 +63,41 @@ export default function Home() {
   // Check for demo mode
   const isDemoMode = import.meta.env.VITE_DEMO_MODE === 'true' || 
     new URLSearchParams(window.location.search).get('demo') === '1';
+
+  // Expose tax testing function in development mode
+  useEffect(() => {
+    if (import.meta.env.DEV) {
+      (window as any).runTaxTests = runAllTaxTests;
+      (window as any).testMarginalRelief = () => {
+        console.log('Testing corrected marginal relief calculations...');
+        
+        // Test case 1: ₹7,00,100 - should result in ₹100 tax
+        const test1 = calculateTax(
+          { grossSalary: 750100, basicSalary: 350000, tdsDeducted: 0, section80CDeductions: 0, standardDeduction: 50000, allowances: 0, otherIncome: 0 },
+          { additional80C: 0, homeLoanInterest: 0, employeeNpsContributions: 0, employerNpsContributions: 0, medicalInsurance: 0, section80D: 0, section80G: 0, employmentType: 'private' }
+        );
+        console.log('₹7,00,100 test - Expected: ₹100, Actual:', test1.newRegime.taxPayable);
+        
+        // Test case 2: ₹7,10,000 - should result in ₹10,000 tax (capped at excess)
+        const test2 = calculateTax(
+          { grossSalary: 760000, basicSalary: 350000, tdsDeducted: 0, section80CDeductions: 0, standardDeduction: 50000, allowances: 0, otherIncome: 0 },
+          { additional80C: 0, homeLoanInterest: 0, employeeNpsContributions: 0, employerNpsContributions: 0, medicalInsurance: 0, section80D: 0, section80G: 0, employmentType: 'private' }
+        );
+        console.log('₹7,10,000 test - Expected: ₹10,000, Actual:', test2.newRegime.taxPayable);
+        
+        // Test case 3: ₹7,50,000 - should result in ₹50,000 tax (capped at excess)
+        const test3 = calculateTax(
+          { grossSalary: 800000, basicSalary: 400000, tdsDeducted: 0, section80CDeductions: 0, standardDeduction: 50000, allowances: 0, otherIncome: 0 },
+          { additional80C: 0, homeLoanInterest: 0, employeeNpsContributions: 0, employerNpsContributions: 0, medicalInsurance: 0, section80D: 0, section80G: 0, employmentType: 'private' }
+        );
+        console.log('₹7,50,000 test - Expected: ₹50,000, Actual:', test3.newRegime.taxPayable);
+        
+        console.log('Marginal relief test completed. All values should be capped at excess income above ₹7L.');
+      };
+      
+      console.log('Development mode: Tax testing functions available as window.runTaxTests() and window.testMarginalRelief()');
+    }
+  }, []);
 
   const handleDataExtracted = (text: string, data: ExtractedData) => {
     setExtractedText(text);

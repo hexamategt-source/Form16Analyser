@@ -1,7 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { 
   TrendingUp, 
   Shield, 
@@ -120,55 +119,53 @@ export function TaxTips({ tips }: TaxTipsProps) {
               }`}
               data-testid={`tax-tip-${index}`}
             >
-              <Collapsible open={isExpanded} onOpenChange={() => toggleTip(index)}>
-                <CollapsibleTrigger asChild>
-                  <div className="w-full">
-                    <CardHeader className="pb-3 cursor-pointer hover:bg-muted/50 transition-colors">
-                      <div className="flex items-start justify-between">
-                        <div className="flex items-start space-x-3 flex-1">
-                          <div className={`p-2 rounded-lg ${categoryColors[tip.category]}`}>
-                            <CategoryIcon className="w-4 h-4" />
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <div className="flex items-center space-x-2 mb-2">
-                              <h3 className="font-semibold text-sm sm:text-base leading-tight">{tip.title}</h3>
-                            </div>
-                            <div className="flex flex-wrap items-center gap-2 mb-2">
-                              <Badge 
-                                variant="outline" 
-                                className={`text-xs ${priorityColors[tip.priority]}`}
-                              >
-                                {tip.priority.toUpperCase()} PRIORITY
-                              </Badge>
-                              <Badge 
-                                variant="outline" 
-                                className={`text-xs ${timeframeColors[tip.timeframe]}`}
-                              >
-                                {tip.timeframe.replace('_', ' ').toUpperCase()}
-                              </Badge>
-                              {tip.potentialSaving > 0 && (
-                                <Badge variant="outline" className="text-xs bg-green-50 text-green-600 border-green-200">
-                                  <DollarSign className="w-3 h-3 mr-1" />
-                                  Save {formatCurrency(tip.potentialSaving)}
-                                </Badge>
-                              )}
-                            </div>
-                            <p className="text-sm text-muted-foreground leading-relaxed">{tip.description}</p>
-                          </div>
+              <div>
+                <div className="w-full" onClick={() => toggleTip(index)}>
+                  <CardHeader className="pb-3 cursor-pointer hover:bg-muted/50 transition-colors">
+                    <div className="flex items-start justify-between">
+                      <div className="flex items-start space-x-3 flex-1">
+                        <div className={`p-2 rounded-lg ${categoryColors[tip.category]}`}>
+                          <CategoryIcon className="w-4 h-4" />
                         </div>
-                        <Button variant="ghost" size="sm" className="ml-2 shrink-0">
-                          {isExpanded ? (
-                            <ChevronUp className="w-4 h-4" />
-                          ) : (
-                            <ChevronDown className="w-4 h-4" />
-                          )}
-                        </Button>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center space-x-2 mb-2">
+                            <h3 className="font-semibold text-sm sm:text-base leading-tight">{tip.title}</h3>
+                          </div>
+                          <div className="flex flex-wrap items-center gap-2 mb-2">
+                            <Badge 
+                              variant="outline" 
+                              className={`text-xs ${priorityColors[tip.priority]}`}
+                            >
+                              {tip.priority.toUpperCase()} PRIORITY
+                            </Badge>
+                            <Badge 
+                              variant="outline" 
+                              className={`text-xs ${timeframeColors[tip.timeframe]}`}
+                            >
+                              {tip.timeframe.replace('_', ' ').toUpperCase()}
+                            </Badge>
+                            {tip.potentialSaving > 0 && (
+                              <Badge variant="outline" className="text-xs bg-green-50 text-green-600 border-green-200">
+                                <DollarSign className="w-3 h-3 mr-1" />
+                                Save {formatCurrency(tip.potentialSaving)}
+                              </Badge>
+                            )}
+                          </div>
+                          <p className="text-sm text-muted-foreground leading-relaxed">{tip.description}</p>
+                        </div>
                       </div>
-                    </CardHeader>
-                  </div>
-                </CollapsibleTrigger>
+                      <Button variant="ghost" size="sm" className="ml-2 shrink-0">
+                        {isExpanded ? (
+                          <ChevronUp className="w-4 h-4" />
+                        ) : (
+                          <ChevronDown className="w-4 h-4" />
+                        )}
+                      </Button>
+                    </div>
+                  </CardHeader>
+                </div>
                 
-                <CollapsibleContent>
+                {isExpanded && (
                   <CardContent className="pt-0 pb-4 px-6">
                     <div className="pl-11">
                       <h4 className="font-medium text-sm mb-3 text-primary">Action Items:</h4>
@@ -182,8 +179,8 @@ export function TaxTips({ tips }: TaxTipsProps) {
                       </ul>
                     </div>
                   </CardContent>
-                </CollapsibleContent>
-              </Collapsible>
+                )}
+              </div>
             </Card>
           );
         })}
