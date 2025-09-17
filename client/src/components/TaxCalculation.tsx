@@ -1,6 +1,6 @@
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { CheckCircle, TrendingUp, TrendingDown, DollarSign, Receipt, HandCoins } from 'lucide-react';
+import { CheckCircle, TrendingUp, TrendingDown, DollarSign, Receipt, HandCoins, BarChart3 } from 'lucide-react';
 import type { TaxCalculation, ExtractedData, AdditionalInputs } from '@shared/schema';
 import { getTaxSavingTips } from '@/lib/taxCalculation';
 
@@ -23,45 +23,63 @@ export function TaxCalculation({ calculation, extractedData, additionalInputs }:
     additionalInputs.medicalInsurance + additionalInputs.section80D + additionalInputs.section80G;
 
   return (
-    <div className="space-y-6">
-      {/* Tax Regime Comparison */}
-      <Card>
-        <CardContent className="pt-6">
-          <h3 className="text-lg font-semibold text-foreground mb-4">Tax Regime Comparison</h3>
-          
-          {/* Old Regime */}
-          <div className="mb-4 p-4 rounded-lg border border-border" data-testid="card-old-regime">
-            <div className="flex items-center justify-between mb-2">
-              <h4 className="font-semibold text-foreground">Old Regime</h4>
-              <span className="text-sm text-muted-foreground">With Deductions</span>
+    <div className="space-professional">
+      {/* Professional Tax Regime Comparison */}
+      <Card className="card-featured animate-slide-up">
+        <CardContent className="p-8">
+          <div className="flex items-center space-x-3 mb-6">
+            <div className="bg-primary/10 text-primary p-2 rounded-lg">
+              <BarChart3 className="w-6 h-6" />
             </div>
-            <div className="space-y-2 text-sm">
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Taxable Income:</span>
-                <span className="font-medium" data-testid="text-old-taxable-income">
+            <h3 className="text-2xl font-semibold text-foreground">Tax Regime Comparison</h3>
+          </div>
+          
+          {/* Old Regime Card */}
+          <div className="mb-6 p-6 rounded-xl bg-gradient-to-br from-success-light to-success/5 border border-success/20 shadow-sm" data-testid="card-old-regime">
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center space-x-2">
+                <CheckCircle className="w-5 h-5 text-success" />
+                <h4 className="text-lg font-semibold text-foreground">Old Regime</h4>
+              </div>
+              <div className="status-success">With Deductions</div>
+            </div>
+            <div className="space-y-4">
+              <div className="flex justify-between items-center py-2">
+                <span className="text-muted-foreground font-medium">Taxable Income:</span>
+                <span className="text-lg font-semibold text-foreground" data-testid="text-old-taxable-income">
                   {formatCurrency(calculation.oldRegime.taxableIncome)}
                 </span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Tax Payable:</span>
-                <span className="font-medium" data-testid="text-old-tax-payable">
+              <div className="flex justify-between items-center py-2">
+                <span className="text-muted-foreground font-medium">Tax Payable:</span>
+                <span className="text-lg font-semibold text-foreground" data-testid="text-old-tax-payable">
                   {formatCurrency(calculation.oldRegime.taxPayable)}
                 </span>
               </div>
-              <div className={`flex justify-between ${calculation.oldRegime.isRefund ? 'text-green-600' : 'text-red-600'}`}>
-                <span>After TDS:</span>
-                <span className="font-medium" data-testid="text-old-after-tds">
+              <div className={`flex justify-between items-center py-3 px-4 rounded-lg font-semibold ${
+                calculation.oldRegime.isRefund 
+                  ? 'bg-success/10 text-success border border-success/20' 
+                  : 'bg-destructive/10 text-destructive border border-destructive/20'
+              }`}>
+                <div className="flex items-center space-x-2">
+                  {calculation.oldRegime.isRefund ? <TrendingUp className="w-4 h-4" /> : <TrendingDown className="w-4 h-4" />}
+                  <span>After TDS:</span>
+                </div>
+                <span className="text-lg" data-testid="text-old-after-tds">
                   {formatCurrency(calculation.oldRegime.afterTDS)} {calculation.oldRegime.isRefund ? 'Refund' : 'Due'}
                 </span>
               </div>
             </div>
           </div>
 
-          {/* New Regime */}
-          <div className="mb-4 p-4 rounded-lg border border-border" data-testid="card-new-regime">
-            <div className="flex items-center justify-between mb-2">
-              <h4 className="font-semibold text-foreground">New Regime</h4>
-              <span className="text-sm text-muted-foreground">No Deductions</span>
+          {/* New Regime Card */}
+          <div className="mb-6 p-6 rounded-xl bg-gradient-to-br from-muted/30 to-muted/10 border border-border shadow-sm" data-testid="card-new-regime">
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center space-x-2">
+                <Receipt className="w-5 h-5 text-muted-foreground" />
+                <h4 className="text-lg font-semibold text-foreground">New Regime</h4>
+              </div>
+              <div className="status-warning bg-warning/10 text-warning border-warning/20">No Deductions</div>
             </div>
             <div className="space-y-2 text-sm">
               <div className="flex justify-between">

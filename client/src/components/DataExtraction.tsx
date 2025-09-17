@@ -2,6 +2,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { FileText, DollarSign } from 'lucide-react';
 import type { ExtractedData } from '@shared/schema';
 
 interface DataExtractionProps {
@@ -24,27 +25,40 @@ export function DataExtraction({ extractedText, extractedData, onDataChange }: D
   };
 
   return (
-    <div className="space-y-6">
-      {/* Extracted Text Display */}
-      <Card>
-        <CardContent className="pt-6">
-          <h3 className="text-lg font-semibold text-foreground mb-4">Extracted Text</h3>
-          <ScrollArea className="h-48 w-full rounded-md border bg-muted p-4">
+    <div className="space-professional">
+      {/* Professional Extracted Text Display */}
+      <div className="card-professional animate-slide-up">
+        <div className="p-6">
+          <div className="flex items-center space-x-3 mb-4">
+            <div className="bg-success/10 text-success p-2 rounded-lg">
+              <FileText className="w-5 h-5" />
+            </div>
+            <h3 className="text-xl font-semibold text-foreground">Extracted Text</h3>
+          </div>
+          <ScrollArea className="h-48 w-full rounded-xl border bg-gradient-to-br from-muted/50 to-muted/30 p-6">
             <pre 
-              className="text-sm text-muted-foreground whitespace-pre-wrap" 
+              className="text-sm text-foreground/80 whitespace-pre-wrap font-mono leading-relaxed" 
               data-testid="text-extracted"
             >
-              {extractedText || 'No text extracted yet. Please upload a Form 16 document.'}
+              {extractedText || 'No text extracted yet. Please upload a Form 16 document to begin analysis.'}
             </pre>
           </ScrollArea>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
 
-      {/* Extracted Financial Data */}
-      <Card>
-        <CardContent className="pt-6">
-          <h3 className="text-lg font-semibold text-foreground mb-4">Extracted Financial Data</h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      {/* Professional Financial Data Section */}
+      <div className="card-elevated animate-slide-up">
+        <div className="p-8">
+          <div className="flex items-center justify-between mb-6">
+            <div className="flex items-center space-x-3">
+              <div className="bg-primary/10 text-primary p-2 rounded-lg">
+                <DollarSign className="w-5 h-5" />
+              </div>
+              <h3 className="text-xl font-semibold text-foreground">Extracted Financial Data</h3>
+            </div>
+            <div className="status-success">AI Verified</div>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             <div className="space-y-2">
               <Label htmlFor="grossSalary" className="text-sm font-medium">Gross Salary</Label>
               <Input
@@ -106,32 +120,34 @@ export function DataExtraction({ extractedText, extractedData, onDataChange }: D
               />
             </div>
             
-            <div className="space-y-2">
-              <Label htmlFor="allowances" className="text-sm font-medium">Allowances/Exemptions</Label>
+            <div className="space-y-3">
+              <Label htmlFor="allowances" className="form-label">Allowances/Exemptions</Label>
               <Input
                 id="allowances"
                 type="text"
                 value={formatCurrency(extractedData.allowances)}
                 onChange={(e) => handleInputChange('allowances', e.target.value.replace(/[₹,]/g, ''))}
                 placeholder="Enter allowances"
+                className="form-input"
                 data-testid="input-allowances"
               />
             </div>
             
-            <div className="space-y-2">
-              <Label htmlFor="otherIncome" className="text-sm font-medium">Other Income</Label>
+            <div className="space-y-3">
+              <Label htmlFor="otherIncome" className="form-label">Other Income</Label>
               <Input
                 id="otherIncome"
                 type="text"
                 value={formatCurrency(extractedData.otherIncome)}
                 onChange={(e) => handleInputChange('otherIncome', e.target.value.replace(/[₹,]/g, ''))}
                 placeholder="Enter other income"
+                className="form-input"
                 data-testid="input-other-income"
               />
             </div>
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
     </div>
   );
 }

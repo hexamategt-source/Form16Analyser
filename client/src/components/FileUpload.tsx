@@ -80,15 +80,20 @@ export function FileUpload({ onDataExtracted, onError }: FileUploadProps) {
   };
 
   return (
-    <Card>
-      <CardContent className="pt-6">
-        <h2 className="text-xl font-semibold text-foreground mb-4">Step 1: Upload Form 16</h2>
+    <div className="card-professional animate-slide-up">
+      <div className="p-8">
+        <div className="flex items-center space-x-3 mb-6">
+          <div className="bg-primary/10 text-primary p-2 rounded-lg">
+            <Upload className="w-6 h-6" />
+          </div>
+          <h2 className="text-2xl font-semibold text-foreground">Step 1: Upload Form 16</h2>
+        </div>
         
         <div
-          className={`border-2 border-dashed rounded-lg p-8 text-center cursor-pointer transition-all duration-200 ${
+          className={`border-2 border-dashed rounded-xl p-12 text-center cursor-pointer transition-all duration-300 ${
             dragOver
-              ? 'border-primary bg-primary/5'
-              : 'border-border hover:border-primary hover:bg-primary/2'
+              ? 'border-primary bg-primary/10 scale-105 shadow-lg'
+              : 'border-border hover:border-primary hover:bg-primary/5 hover:shadow-md'
           }`}
           onDrop={handleDrop}
           onDragOver={handleDragOver}
@@ -96,17 +101,17 @@ export function FileUpload({ onDataExtracted, onError }: FileUploadProps) {
           onClick={() => fileInputRef.current?.click()}
           data-testid="upload-zone"
         >
-          <div className="space-y-4">
-            <div className="mx-auto w-16 h-16 bg-muted rounded-full flex items-center justify-center">
-              <Upload className="w-8 h-8 text-muted-foreground" />
+          <div className="space-y-6">
+            <div className="mx-auto w-20 h-20 bg-gradient-to-br from-primary/20 to-primary/10 rounded-full flex items-center justify-center animate-bounce-soft">
+              <Upload className="w-10 h-10 text-primary" />
             </div>
             <div>
-              <p className="text-lg font-medium text-foreground">Drop your Form 16 here</p>
-              <p className="text-sm text-muted-foreground">Supports PDF and image files (PNG, JPG)</p>
+              <p className="text-xl font-semibold text-foreground mb-2">Drop your Form 16 here</p>
+              <p className="text-muted-foreground">Supports PDF and image files (PNG, JPG) • Max 10MB</p>
             </div>
             <Button 
               type="button" 
-              className="bg-primary text-primary-foreground hover:bg-primary/90"
+              className="btn-primary px-8 py-3 text-base"
               data-testid="button-choose-file"
             >
               Choose File
@@ -123,15 +128,16 @@ export function FileUpload({ onDataExtracted, onError }: FileUploadProps) {
         </div>
 
         {isProcessing && (
-          <div className="mt-4 p-4 bg-muted rounded-md" data-testid="processing-status">
-            <div className="flex items-center space-x-2 mb-2">
-              <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-primary"></div>
-              <span className="text-sm text-muted-foreground">Processing your document...</span>
+          <div className="mt-6 p-6 bg-primary-light rounded-xl border border-primary/20 animate-fade-in" data-testid="processing-status">
+            <div className="flex items-center space-x-3 mb-4">
+              <div className="animate-spin rounded-full h-5 w-5 border-2 border-primary border-t-transparent"></div>
+              <span className="font-medium text-primary">Processing your document...</span>
             </div>
-            <Progress value={progress} className="h-2" />
+            <Progress value={progress} className="h-3" />
+            <p className="text-xs text-primary/70 mt-2">Extracting tax information using AI technology</p>
           </div>
         )}
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   );
 }

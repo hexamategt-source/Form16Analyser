@@ -108,62 +108,81 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Header */}
-      <header className="bg-card border-b border-border shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      {/* Professional Header */}
+      <header className="gradient-primary shadow-xl border-b border-primary/10">
+        <div className="container-professional py-6">
           <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-3">
-              <div className="bg-primary text-primary-foreground rounded-lg p-2">
-                <Calculator className="w-6 h-6" />
+            <div className="flex items-center space-x-4 animate-fade-in">
+              <div className="relative">
+                <div className="bg-white/20 backdrop-blur-sm text-white rounded-2xl p-3 shadow-lg">
+                  <Calculator className="w-8 h-8" />
+                </div>
+                <div className="absolute -top-1 -right-1 w-4 h-4 bg-success rounded-full border-2 border-white shadow-md animate-bounce-soft"></div>
               </div>
               <div>
-                <h1 className="text-2xl font-bold text-foreground">Form 16 Tax Assistant</h1>
-                <p className="text-sm text-muted-foreground">Refund and Regime Optimizer</p>
+                <h1 className="text-3xl sm:text-4xl font-bold text-white mb-1 text-balance">Form 16 Tax Assistant</h1>
+                <div className="flex items-center space-x-2">
+                  <span className="text-white/90 font-medium">Refund and Regime Optimizer</span>
+                  <div className="status-success bg-white/20 text-white border-white/30">
+                    AI-Powered
+                  </div>
+                </div>
               </div>
             </div>
-            <div className="text-right">
-              <p className="text-sm text-muted-foreground">Use-case code</p>
-              <p className="font-semibold text-foreground">10030</p>
+            <div className="text-right animate-fade-in">
+              <div className="bg-white/20 backdrop-blur-sm rounded-xl px-4 py-3 border border-white/20">
+                <p className="text-xs text-white/80 font-medium tracking-wide uppercase">Use-case code</p>
+                <p className="text-2xl font-bold text-white">10030</p>
+              </div>
             </div>
           </div>
         </div>
       </header>
 
-      {/* Progress Steps */}
-      <div className="bg-card border-b border-border">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-8">
-              {steps.map((step) => {
+      {/* Modern Progress Steps */}
+      <div className="bg-gradient-to-r from-muted/50 to-accent/30 border-b border-border/50">
+        <div className="container-professional py-6">
+          <div className="flex items-center justify-center">
+            <div className="flex items-center space-x-6 lg:space-x-8">
+              {steps.map((step, index) => {
                 const status = getStepStatus(step.id);
                 const Icon = step.icon;
                 
                 return (
-                  <div key={step.id} className="flex items-center space-x-2">
-                    <div 
-                      className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium ${
-                        status === 'completed'
-                          ? 'bg-green-600 text-white'
-                          : status === 'active'
-                          ? 'bg-primary text-primary-foreground'
-                          : 'bg-muted text-muted-foreground'
-                      }`}
-                      data-testid={`step-${step.id}`}
-                    >
-                      {status === 'completed' ? (
-                        <CheckCircle className="w-4 h-4" />
-                      ) : (
-                        step.id
-                      )}
+                  <div key={step.id} className="flex items-center">
+                    <div className="flex flex-col items-center space-y-2">
+                      <div 
+                        className={`progress-step ${
+                          status === 'completed'
+                            ? 'progress-step-completed'
+                            : status === 'active'
+                            ? 'progress-step-active'
+                            : 'progress-step-inactive'
+                        }`}
+                        data-testid={`step-${step.id}`}
+                      >
+                        {status === 'completed' ? (
+                          <CheckCircle className="w-5 h-5" />
+                        ) : status === 'active' ? (
+                          <Icon className="w-5 h-5" />
+                        ) : (
+                          step.id
+                        )}
+                      </div>
+                      <span 
+                        className={`text-xs font-medium text-center max-w-16 ${
+                          status === 'active' ? 'text-primary' : 
+                          status === 'completed' ? 'text-success' : 'text-muted-foreground'
+                        }`}
+                      >
+                        {step.name}
+                      </span>
                     </div>
-                    <span 
-                      className={`text-sm font-medium ${
-                        status === 'active' ? 'text-primary' : 
-                        status === 'completed' ? 'text-green-600' : 'text-muted-foreground'
-                      }`}
-                    >
-                      {step.name}
-                    </span>
+                    {index < steps.length - 1 && (
+                      <div className={`w-12 sm:w-16 h-0.5 mx-4 ${
+                        step.id < currentStep ? 'bg-success' : 'bg-muted'
+                      }`} />
+                    )}
                   </div>
                 );
               })}
@@ -172,19 +191,19 @@ export default function Home() {
         </div>
       </div>
 
-      {/* Main Content */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      {/* Professional Main Content */}
+      <main className="container-professional section-professional">
         {error && (
-          <Alert className="mb-6 border-destructive bg-destructive/10">
-            <AlertDescription className="text-destructive">
+          <Alert className="mb-8 border-destructive/20 bg-destructive-light text-destructive shadow-sm animate-slide-up">
+            <AlertDescription className="text-destructive font-medium">
               {error}
             </AlertDescription>
           </Alert>
         )}
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 lg:gap-12">
           {/* Left Column - Main Content */}
-          <div className="lg:col-span-2 space-y-6">
+          <div className="lg:col-span-2 space-professional">
             {/* Step 1: File Upload */}
             {currentStep >= 1 && (
               <>
@@ -195,23 +214,27 @@ export default function Home() {
                 
                 {/* Demo Mode Skip Upload Button */}
                 {isDemoMode && currentStep === 1 && (
-                  <Card>
-                    <CardContent className="pt-6">
+                  <div className="card-featured animate-slide-up">
+                    <div className="p-6">
                       <div className="text-center space-y-4">
-                        <p className="text-sm text-muted-foreground">
-                          Demo Mode: Skip file upload and use sample data for testing
-                        </p>
+                        <div className="flex items-center justify-center space-x-2">
+                          <div className="w-2 h-2 bg-primary rounded-full animate-bounce-soft" />
+                          <p className="text-sm font-medium text-primary">
+                            Demo Mode: Skip file upload and use sample data for testing
+                          </p>
+                          <div className="w-2 h-2 bg-primary rounded-full animate-bounce-soft" style={{animationDelay: '0.5s'}} />
+                        </div>
                         <Button 
                           onClick={handleSkipUpload}
-                          className="bg-secondary text-secondary-foreground hover:bg-secondary/80"
+                          className="btn-secondary shadow-md hover:shadow-lg transition-all duration-200"
                           data-testid="button-skip-upload"
                         >
                           <PlayCircle className="w-4 h-4 mr-2" />
                           Use Sample Data
                         </Button>
                       </div>
-                    </CardContent>
-                  </Card>
+                    </div>
+                  </div>
                 )}
               </>
             )}
@@ -248,9 +271,13 @@ export default function Home() {
           </div>
         </div>
 
-        {/* Dashboard Charts Section */}
+        {/* Professional Dashboard Charts Section */}
         {taxCalculation && currentStep >= 4 && (
-          <div className="mt-8">
+          <div className="mt-12 animate-fade-in">
+            <div className="text-center mb-8">
+              <h2 className="heading-section mb-2">Tax Analysis Dashboard</h2>
+              <p className="text-professional">Visual insights into your tax calculations and savings opportunities</p>
+            </div>
             <Dashboard
               calculation={taxCalculation}
               extractedData={extractedData}

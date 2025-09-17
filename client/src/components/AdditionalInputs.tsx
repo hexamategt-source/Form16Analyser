@@ -3,6 +3,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { DollarSign, Calculator, TrendingUp } from 'lucide-react';
 import type { AdditionalInputs } from '@shared/schema';
 
 interface AdditionalInputsProps {
@@ -25,11 +26,19 @@ export function AdditionalInputs({ inputs, onInputsChange, onCalculate }: Additi
   };
 
   return (
-    <Card>
-      <CardContent className="pt-6">
-        <h3 className="text-lg font-semibold text-foreground mb-4">Additional Investment Details</h3>
+    <div className="card-elevated animate-slide-up">
+      <div className="p-8">
+        <div className="flex items-center justify-between mb-6">
+          <div className="flex items-center space-x-3">
+            <div className="bg-warning/10 text-warning p-2 rounded-lg">
+              <TrendingUp className="w-6 h-6" />
+            </div>
+            <h3 className="text-2xl font-semibold text-foreground">Additional Investment Details</h3>
+          </div>
+          <div className="status-warning">Tax Savings</div>
+        </div>
         
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
           <div className="space-y-2">
             <Label htmlFor="additional80C" className="text-sm font-medium">Additional 80C Investments</Label>
             <Input
@@ -143,14 +152,18 @@ export function AdditionalInputs({ inputs, onInputsChange, onCalculate }: Additi
           </div>
         </div>
 
-        <Button 
-          className="mt-6 bg-primary text-primary-foreground hover:bg-primary/90" 
-          onClick={onCalculate}
-          data-testid="button-calculate-tax"
-        >
-          Calculate Tax
-        </Button>
-      </CardContent>
-    </Card>
+        <div className="mt-8 pt-6 border-t border-border">
+          <Button 
+            className="btn-primary w-full sm:w-auto px-8 py-4 text-lg font-semibold shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200" 
+            onClick={onCalculate}
+            data-testid="button-calculate-tax"
+          >
+            <Calculator className="w-5 h-5 mr-2" />
+            Calculate Tax & Find Savings
+          </Button>
+          <p className="text-sm text-muted-foreground mt-2">AI will analyze your data and suggest the best tax regime</p>
+        </div>
+      </div>
+    </div>
   );
 }
