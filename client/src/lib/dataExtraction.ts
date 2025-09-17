@@ -2,8 +2,8 @@ import * as Tesseract from 'tesseract.js';
 import * as pdfjsLib from 'pdfjs-dist';
 import type { ExtractedData } from '@shared/schema';
 
-// Set up PDF.js worker - updated to match installed version 5.4.149
-pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/5.4.149/pdf.worker.min.js';
+// Set up PDF.js worker - use jsdelivr CDN for better reliability
+pdfjsLib.GlobalWorkerOptions.workerSrc = `https://cdn.jsdelivr.net/npm/pdfjs-dist@${pdfjsLib.version}/build/pdf.worker.min.js`;
 
 export async function extractTextFromImage(file: File): Promise<string> {
   try {
