@@ -14,15 +14,17 @@ interface AdditionalInputsProps {
 
 export function AdditionalInputs({ inputs, onInputsChange, onCalculate }: AdditionalInputsProps) {
   const handleInputChange = (field: keyof AdditionalInputs, value: string) => {
-    const numericValue = parseFloat(value) || 0;
+    // Remove any non-numeric characters except decimal point
+    const cleanValue = value.replace(/[^0-9.]/g, '');
+    const numericValue = parseFloat(cleanValue) || 0;
     onInputsChange({
       ...inputs,
       [field]: numericValue,
     });
   };
 
-  const formatCurrency = (value: number) => {
-    return value > 0 ? `₹${value.toLocaleString()}` : '';
+  const formatDisplayValue = (value: number) => {
+    return value > 0 ? value.toString() : '';
   };
 
   return (
@@ -43,10 +45,10 @@ export function AdditionalInputs({ inputs, onInputsChange, onCalculate }: Additi
             <Label htmlFor="additional80C" className="text-sm font-medium">Additional 80C Investments</Label>
             <Input
               id="additional80C"
-              type="text"
-              value={formatCurrency(inputs.additional80C)}
-              onChange={(e) => handleInputChange('additional80C', e.target.value.replace(/[₹,]/g, ''))}
-              placeholder="Enter amount"
+              type="number"
+              value={formatDisplayValue(inputs.additional80C)}
+              onChange={(e) => handleInputChange('additional80C', e.target.value)}
+              placeholder="Enter amount (e.g., 50000)"
               className="form-input mobile-touch-feedback"
               data-testid="input-additional-80c"
             />
@@ -57,10 +59,10 @@ export function AdditionalInputs({ inputs, onInputsChange, onCalculate }: Additi
             <Label htmlFor="homeLoanInterest" className="text-sm font-medium">Home Loan Interest</Label>
             <Input
               id="homeLoanInterest"
-              type="text"
-              value={formatCurrency(inputs.homeLoanInterest)}
-              onChange={(e) => handleInputChange('homeLoanInterest', e.target.value.replace(/[₹,]/g, ''))}
-              placeholder="Enter amount"
+              type="number"
+              value={formatDisplayValue(inputs.homeLoanInterest)}
+              onChange={(e) => handleInputChange('homeLoanInterest', e.target.value)}
+              placeholder="Enter amount (e.g., 200000)"
               className="form-input mobile-touch-feedback"
               data-testid="input-home-loan-interest"
             />
@@ -71,10 +73,10 @@ export function AdditionalInputs({ inputs, onInputsChange, onCalculate }: Additi
             <Label htmlFor="employeeNpsContributions" className="text-sm font-medium">Employee NPS Contributions</Label>
             <Input
               id="employeeNpsContributions"
-              type="text"
-              value={formatCurrency(inputs.employeeNpsContributions)}
-              onChange={(e) => handleInputChange('employeeNpsContributions', e.target.value.replace(/[₹,]/g, ''))}
-              placeholder="Enter amount"
+              type="number"
+              value={formatDisplayValue(inputs.employeeNpsContributions)}
+              onChange={(e) => handleInputChange('employeeNpsContributions', e.target.value)}
+              placeholder="Enter amount (max 50000)"
               className="form-input mobile-touch-feedback"
               data-testid="input-employee-nps-contributions"
             />
@@ -85,9 +87,9 @@ export function AdditionalInputs({ inputs, onInputsChange, onCalculate }: Additi
             <Label htmlFor="employerNpsContributions" className="text-sm font-medium">Employer NPS Contributions</Label>
             <Input
               id="employerNpsContributions"
-              type="text"
-              value={formatCurrency(inputs.employerNpsContributions)}
-              onChange={(e) => handleInputChange('employerNpsContributions', e.target.value.replace(/[₹,]/g, ''))}
+              type="number"
+              value={formatDisplayValue(inputs.employerNpsContributions)}
+              onChange={(e) => handleInputChange('employerNpsContributions', e.target.value)}
               placeholder="Enter amount"
               className="form-input mobile-touch-feedback"
               data-testid="input-employer-nps-contributions"
@@ -120,10 +122,10 @@ export function AdditionalInputs({ inputs, onInputsChange, onCalculate }: Additi
             <Label htmlFor="medicalInsurance" className="text-sm font-medium">Medical Insurance Premium</Label>
             <Input
               id="medicalInsurance"
-              type="text"
-              value={formatCurrency(inputs.medicalInsurance)}
-              onChange={(e) => handleInputChange('medicalInsurance', e.target.value.replace(/[₹,]/g, ''))}
-              placeholder="Enter amount"
+              type="number"
+              value={formatDisplayValue(inputs.medicalInsurance)}
+              onChange={(e) => handleInputChange('medicalInsurance', e.target.value)}
+              placeholder="Enter amount (e.g., 25000)"
               className="form-input mobile-touch-feedback"
               data-testid="input-medical-insurance"
             />
@@ -134,10 +136,10 @@ export function AdditionalInputs({ inputs, onInputsChange, onCalculate }: Additi
             <Label htmlFor="section80D" className="text-sm font-medium">Other 80D Deductions</Label>
             <Input
               id="section80D"
-              type="text"
-              value={formatCurrency(inputs.section80D)}
-              onChange={(e) => handleInputChange('section80D', e.target.value.replace(/[₹,]/g, ''))}
-              placeholder="Enter amount"
+              type="number"
+              value={formatDisplayValue(inputs.section80D)}
+              onChange={(e) => handleInputChange('section80D', e.target.value)}
+              placeholder="Enter amount (e.g., 5000)"
               className="form-input mobile-touch-feedback"
               data-testid="input-section-80d"
             />
@@ -148,10 +150,10 @@ export function AdditionalInputs({ inputs, onInputsChange, onCalculate }: Additi
             <Label htmlFor="section80G" className="text-sm font-medium">Donations (80G)</Label>
             <Input
               id="section80G"
-              type="text"
-              value={formatCurrency(inputs.section80G)}
-              onChange={(e) => handleInputChange('section80G', e.target.value.replace(/[₹,]/g, ''))}
-              placeholder="Enter amount"
+              type="number"
+              value={formatDisplayValue(inputs.section80G)}
+              onChange={(e) => handleInputChange('section80G', e.target.value)}
+              placeholder="Enter amount (e.g., 10000)"
               className="form-input mobile-touch-feedback"
               data-testid="input-section-80g"
             />
