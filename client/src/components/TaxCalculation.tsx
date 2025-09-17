@@ -19,7 +19,7 @@ export function TaxCalculation({ calculation, extractedData, additionalInputs }:
 
   const totalIncome = extractedData.grossSalary + extractedData.otherIncome;
   const totalDeductions = extractedData.section80CDeductions + additionalInputs.additional80C + 
-    additionalInputs.homeLoanInterest + additionalInputs.npsContributions + 
+    additionalInputs.homeLoanInterest + additionalInputs.employeeNpsContributions + additionalInputs.employerNpsContributions + 
     additionalInputs.medicalInsurance + additionalInputs.section80D + additionalInputs.section80G;
 
   return (

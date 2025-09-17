@@ -56,16 +56,29 @@ export function AdditionalInputs({ inputs, onInputsChange, onCalculate }: Additi
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="npsContributions" className="text-sm font-medium">NPS Contributions</Label>
+            <Label htmlFor="employeeNpsContributions" className="text-sm font-medium">Employee NPS Contributions</Label>
             <Input
-              id="npsContributions"
+              id="employeeNpsContributions"
               type="text"
-              value={formatCurrency(inputs.npsContributions)}
-              onChange={(e) => handleInputChange('npsContributions', e.target.value.replace(/[₹,]/g, ''))}
+              value={formatCurrency(inputs.employeeNpsContributions)}
+              onChange={(e) => handleInputChange('employeeNpsContributions', e.target.value.replace(/[₹,]/g, ''))}
               placeholder="Enter amount"
-              data-testid="input-nps-contributions"
+              data-testid="input-employee-nps-contributions"
             />
-            <p className="text-xs text-muted-foreground">Section 80CCD(1B)</p>
+            <p className="text-xs text-muted-foreground">Section 80CCD(1B) - max ₹50,000</p>
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="employerNpsContributions" className="text-sm font-medium">Employer NPS Contributions</Label>
+            <Input
+              id="employerNpsContributions"
+              type="text"
+              value={formatCurrency(inputs.employerNpsContributions)}
+              onChange={(e) => handleInputChange('employerNpsContributions', e.target.value.replace(/[₹,]/g, ''))}
+              placeholder="Enter amount"
+              data-testid="input-employer-nps-contributions"
+            />
+            <p className="text-xs text-muted-foreground">Section 80CCD(2) - allowed in both regimes</p>
           </div>
 
           <div className="space-y-2">

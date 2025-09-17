@@ -12,7 +12,8 @@ export const extractedDataSchema = z.object({
 export const additionalInputsSchema = z.object({
   additional80C: z.number().min(0).default(0),
   homeLoanInterest: z.number().min(0).default(0),
-  npsContributions: z.number().min(0).default(0),
+  employeeNpsContributions: z.number().min(0).default(0), // Employee NPS 80CCD(1B)
+  employerNpsContributions: z.number().min(0).default(0), // Employer NPS 80CCD(2)
   medicalInsurance: z.number().min(0).default(0),
   section80D: z.number().min(0).default(0),
   section80G: z.number().min(0).default(0),

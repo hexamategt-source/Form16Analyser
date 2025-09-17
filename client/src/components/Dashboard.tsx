@@ -74,7 +74,8 @@ export function Dashboard({ calculation, extractedData, additionalInputs }: Dash
           { label: '80C Investments', value: extractedData.section80CDeductions + additionalInputs.additional80C },
           { label: 'Standard Deduction', value: extractedData.standardDeduction },
           { label: 'Home Loan Interest', value: additionalInputs.homeLoanInterest },
-          { label: 'NPS Contributions', value: additionalInputs.npsContributions },
+          { label: 'Employee NPS', value: additionalInputs.employeeNpsContributions },
+          { label: 'Employer NPS', value: additionalInputs.employerNpsContributions },
           { label: 'Medical Insurance', value: additionalInputs.medicalInsurance },
           { label: 'Other Deductions', value: additionalInputs.section80D + additionalInputs.section80G }
         ].filter(item => item.value > 0);

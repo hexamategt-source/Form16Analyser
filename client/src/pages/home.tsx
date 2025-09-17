@@ -43,7 +43,8 @@ export default function Home() {
   const [additionalInputs, setAdditionalInputs] = useState<AdditionalInputsType>({
     additional80C: 0,
     homeLoanInterest: 0,
-    npsContributions: 0,
+    employeeNpsContributions: 0,
+    employerNpsContributions: 0,
     medicalInsurance: 0,
     section80D: 0,
     section80G: 0,

@@ -49,7 +49,8 @@ function calculateOldRegimeTax(extractedData: ExtractedData, additionalInputs: A
     extractedData.standardDeduction +
     total80C +
     additionalInputs.homeLoanInterest +
-    Math.min(additionalInputs.npsContributions, 50000) + // 80CCD(1B) limit
+    Math.min(additionalInputs.employeeNpsContributions, 50000) + // 80CCD(1B) limit
+    additionalInputs.employerNpsContributions + // 80CCD(2) - typically capped at 10% of salary
     additionalInputs.medicalInsurance +
     additionalInputs.section80D +
     additionalInputs.section80G;
@@ -57,8 +58,8 @@ function calculateOldRegimeTax(extractedData: ExtractedData, additionalInputs: A
   const taxableIncome = Math.max(0, totalIncome - totalDeductions);
   const taxPayable = calculateTaxFromSlabs(taxableIncome, OLD_REGIME_SLABS);
   
-  // Add 4% cess
-  const totalTax = Math.round(taxPayable + (taxPayable * 0.04));
+  // Add 4% cess and round to nearest ₹10 per Section 288B
+  const totalTax = Math.round((taxPayable + (taxPayable * 0.04)) / 10) * 10;
   
   const afterTDS = totalTax - extractedData.tdsDeducted;
   
@@ -76,17 +77,17 @@ function calculateNewRegimeTax(extractedData: ExtractedData, additionalInputs: A
   afterTDS: number;
   isRefund: boolean;
 } {
-  const totalIncome = extractedData.grossSalary + extractedData.otherIncome - extractedData.allowances;
+  const totalIncome = extractedData.grossSalary + extractedData.otherIncome; // No allowances deduction in new regime
   
-  // New regime has limited deductions
+  // New regime has very limited deductions
   const standardDeduction = 50000; // Standard deduction available in new regime
-  const employerNPS = Math.min(additionalInputs.npsContributions, 50000); // Only employer NPS contribution
+  const employerNPS = additionalInputs.employerNpsContributions; // Only employer NPS allowed in new regime
   
   const taxableIncome = Math.max(0, totalIncome - standardDeduction - employerNPS);
   const taxPayable = calculateTaxFromSlabs(taxableIncome, NEW_REGIME_SLABS);
   
-  // Add 4% cess
-  const totalTax = Math.round(taxPayable + (taxPayable * 0.04));
+  // Add 4% cess and round to nearest ₹10 per Section 288B
+  const totalTax = Math.round((taxPayable + (taxPayable * 0.04)) / 10) * 10;
   
   const afterTDS = totalTax - extractedData.tdsDeducted;
   
@@ -121,8 +122,8 @@ export function getTaxSavingTips(extractedData: ExtractedData, additionalInputs:
     tips.push(`Consider maximizing your 80C investments. You can invest ₹${(150000 - current80C).toLocaleString()} more.`);
   }
   
-  if (additionalInputs.npsContributions < 50000) {
-    tips.push(`NPS contributions can provide additional deduction of ₹${(50000 - additionalInputs.npsContributions).toLocaleString()} under Section 80CCD(1B).`);
+  if (additionalInputs.employeeNpsContributions < 50000) {
+    tips.push(`Employee NPS contributions can provide additional deduction of ₹${(50000 - additionalInputs.employeeNpsContributions).toLocaleString()} under Section 80CCD(1B).`);
   }
   
   if (additionalInputs.medicalInsurance === 0) {
