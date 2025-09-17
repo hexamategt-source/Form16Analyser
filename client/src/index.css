@@ -1217,6 +1217,78 @@
   backface-visibility: hidden;
 }
 
+/* Mobile Touch Feedback and Enhancements */
+.mobile-touch-feedback {
+  transition: all 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mobile-touch-feedback:active {
+  transform: scale(0.98);
+  opacity: 0.8;
+}
+
+/* Mobile Scroll Container */
+.mobile-scroll-container {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  scroll-behavior: smooth;
+}
+
+/* Mobile Safe Area */
+.mobile-safe-area {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* Mobile Button Styles */
+.mobile-button-secondary {
+  min-height: 44px;
+  padding: 0.75rem 1.5rem;
+  touch-action: manipulation;
+}
+
+/* Mobile Performance Optimized */
+.mobile-performance-optimized {
+  will-change: transform;
+  backface-visibility: hidden;
+  transform: translateZ(0);
+}
+
+/* Enhanced Touch Targets */
+@media (hover: none) and (pointer: coarse) {
+  button, 
+  [role="button"], 
+  input[type="submit"], 
+  input[type="button"] {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  
+  .mobile-touch-feedback:hover {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+/* Mobile Toast and Dialog Positioning */
+@media (max-width: 640px) {
+  [data-radix-toast-viewport] {
+    bottom: env(safe-area-inset-bottom, 1rem) !important;
+    left: 1rem !important;
+    right: 1rem !important;
+    top: auto !important;
+    width: auto !important;
+    max-width: none !important;
+  }
+  
+  [data-radix-dialog-content] {
+    width: 95vw !important;
+    max-width: 95vw !important;
+    max-height: 85vh !important;
+    margin: 0 auto;
+  }
+}
+
 /* Print styles for professional documents */
 @media print {
   .no-print {

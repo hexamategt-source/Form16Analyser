@@ -87,50 +87,131 @@ export function parseFinancialData(text: string): ExtractedData {
   // Normalize text for consistent parsing
   const normalizedText = normalizeText(text);
   
-  console.log('=== PARSING DEBUG ===');
-  console.log('Original text length:', text.length);
-  console.log('First 300 chars of normalized text:', normalizedText.substring(0, 300));
+  // Debug logging (only in development)
+  const isDev = import.meta.env.DEV;
+  if (isDev) {
+    console.log('=== PARSING DEBUG ===');
+    console.log('Original text length:', text.length);
+    // Redact sensitive content in logs
+    console.log('Normalized text preview:', normalizedText.substring(0, 100) + '...[REDACTED]');
+  }
   
-  // Robust patterns designed for your specific Form 16 format
+  // Enhanced robust patterns for various Form 16 formats
   const patterns = {
-    grossSalary: /\bgross\s*salary\s*:\s*rs\s*([0-9][0-9,]*)(?:\.\d{2})?/i,
-    basicSalary: /\bsalary\s*under\s*section\s*17\s*\(\s*1\s*\)\s*:\s*rs\s*([0-9][0-9,]*)(?:\.\d{2})?/i,
-    tdsDeducted: /(tax\s*deducted\s*at\s*source|\btds\b)[^:]*:\s*rs\s*([0-9][0-9,]*)(?:\.\d{2})?/i,
-    section80C: /section\s*80c[^:]*:\s*rs\s*([0-9][0-9,]*)(?:\.\d{2})?/i,
-    standardDeduction: /standard\s*deduction\s*:\s*rs\s*([0-9][0-9,]*)(?:\.\d{2})?/i,
-    allowances: /allowances\s*exempt[^:]*\(\s*hra\s*\)\s*:\s*rs\s*([0-9][0-9,]*)(?:\.\d{2})?/i,
+    // Enhanced gross salary patterns with multiple variations
+    grossSalary: [
+      /\bgross\s*salary\s*:\s*(?:rs\.?)?\s*([0-9][0-9,]*)(?:\.\d{2})?/i,
+      /\btotal\s*income\s*from\s*salary\s*:\s*(?:rs\.?)?\s*([0-9][0-9,]*)(?:\.\d{2})?/i,
+      /\bincome\s*under\s*head\s*salary\s*:\s*(?:rs\.?)?\s*([0-9][0-9,]*)(?:\.\d{2})?/i,
+      /\bgross\s*total\s*income\s*:\s*(?:rs\.?)?\s*([0-9][0-9,]*)(?:\.\d{2})?/i
+    ],
+    // Enhanced basic salary patterns
+    basicSalary: [
+      /\bsalary\s*under\s*section\s*17\s*\(\s*1\s*\)\s*:\s*(?:rs\.?)?\s*([0-9][0-9,]*)(?:\.\d{2})?/i,
+      /\bbasic\s*salary\s*:\s*(?:rs\.?)?\s*([0-9][0-9,]*)(?:\.\d{2})?/i,
+      /\bbasic\s*pay\s*:\s*(?:rs\.?)?\s*([0-9][0-9,]*)(?:\.\d{2})?/i,
+      /\b17\s*\(\s*1\s*\)\s*salary\s*:\s*(?:rs\.?)?\s*([0-9][0-9,]*)(?:\.\d{2})?/i
+    ],
+    // Enhanced TDS patterns
+    tdsDeducted: [
+      /(tax\s*deducted\s*at\s*source|\btds\b)[^:]*:\s*(?:rs\.?)?\s*([0-9][0-9,]*)(?:\.\d{2})?/i,
+      /\btax\s*deducted\s*:\s*(?:rs\.?)?\s*([0-9][0-9,]*)(?:\.\d{2})?/i,
+      /\btds\s*deducted\s*:\s*(?:rs\.?)?\s*([0-9][0-9,]*)(?:\.\d{2})?/i,
+      /\b192[a-z]*\s*tds\s*:\s*(?:rs\.?)?\s*([0-9][0-9,]*)(?:\.\d{2})?/i
+    ],
+    // Enhanced 80C patterns
+    section80C: [
+      /section\s*80c[^:]*:\s*(?:rs\.?)?\s*([0-9][0-9,]*)(?:\.\d{2})?/i,
+      /\b80c\s*deduction[^:]*:\s*(?:rs\.?)?\s*([0-9][0-9,]*)(?:\.\d{2})?/i,
+      /\bdeduction\s*under\s*chapter\s*vi[^:]*80c[^:]*:\s*(?:rs\.?)?\s*([0-9][0-9,]*)(?:\.\d{2})?/i,
+      /\b80c\s*investments?[^:]*:\s*(?:rs\.?)?\s*([0-9][0-9,]*)(?:\.\d{2})?/i
+    ],
+    // Enhanced standard deduction patterns
+    standardDeduction: [
+      /standard\s*deduction\s*:\s*(?:rs\.?)?\s*([0-9][0-9,]*)(?:\.\d{2})?/i,
+      /\bdeduction\s*u\/s\s*16\s*\(ia\)\s*:\s*(?:rs\.?)?\s*([0-9][0-9,]*)(?:\.\d{2})?/i,
+      /\bstandard\s*deduction\s*under\s*section\s*16\s*:\s*(?:rs\.?)?\s*([0-9][0-9,]*)(?:\.\d{2})?/i
+    ],
+    // Enhanced allowances patterns
+    allowances: [
+      /allowances\s*exempt[^:]*\(\s*hra\s*\)\s*:\s*(?:rs\.?)?\s*([0-9][0-9,]*)(?:\.\d{2})?/i,
+      /\bhra\s*exemption[^:]*:\s*(?:rs\.?)?\s*([0-9][0-9,]*)(?:\.\d{2})?/i,
+      /\bexempt\s*allowances[^:]*:\s*(?:rs\.?)?\s*([0-9][0-9,]*)(?:\.\d{2})?/i,
+      /\ballowances\s*not\s*taxable[^:]*:\s*(?:rs\.?)?\s*([0-9][0-9,]*)(?:\.\d{2})?/i
+    ],
+    // Additional useful patterns
+    employerNps: [
+      /\bemployer\s*nps\s*contribution[^:]*:\s*(?:rs\.?)?\s*([0-9][0-9,]*)(?:\.\d{2})?/i,
+      /\bnps\s*employer[^:]*:\s*(?:rs\.?)?\s*([0-9][0-9,]*)(?:\.\d{2})?/i
+    ]
   };
 
-  // Extract values with detailed debugging
+  // Helper function to extract value using multiple patterns
+  const extractWithPatterns = (patternArray: RegExp[], fieldName: string): number => {
+    for (const pattern of patternArray) {
+      const match = normalizedText.match(pattern);
+      if (match) {
+        const value = parseNumber(match[1] || match[2] || '');
+        if (value > 0) {
+          if (isDev) {
+            console.log(`${fieldName} match found:`, value);
+          }
+          return value;
+        }
+      }
+    }
+    if (isDev) {
+      console.log(`${fieldName}: No match found`);
+    }
+    return 0;
+  };
+
+  // Extract values with enhanced pattern matching
   const results: any = {};
   
-  results.grossSalary = parseNumber(normalizedText.match(patterns.grossSalary)?.[1] || '');
-  console.log('Gross Salary match:', normalizedText.match(patterns.grossSalary), '→', results.grossSalary);
+  results.grossSalary = extractWithPatterns(patterns.grossSalary, 'Gross Salary');
+  results.basicSalary = extractWithPatterns(patterns.basicSalary, 'Basic Salary');
+  results.tdsDeducted = extractWithPatterns(patterns.tdsDeducted, 'TDS Deducted');
+  results.section80CDeductions = extractWithPatterns(patterns.section80C, 'Section 80C');
   
-  results.basicSalary = parseNumber(normalizedText.match(patterns.basicSalary)?.[1] || '');
-  console.log('Basic Salary match:', normalizedText.match(patterns.basicSalary), '→', results.basicSalary);
+  // Standard deduction with fallback to 50000
+  const standardDeduction = extractWithPatterns(patterns.standardDeduction, 'Standard Deduction');
+  results.standardDeduction = standardDeduction || 50000;
   
-  // TDS uses group 2 because of the alternation group
-  const tdsMatch = normalizedText.match(patterns.tdsDeducted);
-  results.tdsDeducted = parseNumber(tdsMatch?.[2] || '');
-  console.log('TDS match:', tdsMatch, '→', results.tdsDeducted);
+  results.allowances = extractWithPatterns(patterns.allowances, 'Allowances');
   
-  results.section80CDeductions = parseNumber(normalizedText.match(patterns.section80C)?.[1] || '');
-  console.log('Section 80C match:', normalizedText.match(patterns.section80C), '→', results.section80CDeductions);
-  
-  const standardMatch = normalizedText.match(patterns.standardDeduction);
-  results.standardDeduction = parseNumber(standardMatch?.[1] || '') || 50000; // Default to 50000 if not found
-  console.log('Standard Deduction match:', standardMatch, '→', results.standardDeduction);
-  
-  results.allowances = parseNumber(normalizedText.match(patterns.allowances)?.[1] || '');
-  console.log('Allowances match:', normalizedText.match(patterns.allowances), '→', results.allowances);
+  // Try to extract employer NPS if available
+  const employerNps = extractWithPatterns(patterns.employerNps, 'Employer NPS');
   
   results.otherIncome = 0; // Default
   
   console.log('Final parsed results:', results);
   console.log('=== END PARSING DEBUG ===');
 
-  return {
+  // Additional validation and smart defaults
+  if (results.basicSalary === 0 && results.grossSalary > 0) {
+    // Estimate basic salary as 40% of gross salary if not found
+    results.basicSalary = Math.round(results.grossSalary * 0.4);
+    if (isDev) {
+      console.log(`Basic Salary estimated from gross: ${results.basicSalary}`);
+    }
+  }
+
+  // Validate that numbers make sense
+  if (results.tdsDeducted > results.grossSalary) {
+    if (isDev) {
+      console.warn('TDS amount seems too high compared to gross salary');
+    }
+  }
+
+  if (results.section80CDeductions > 150000) {
+    if (isDev) {
+      console.warn('Section 80C deductions exceed the maximum limit of ₹1,50,000');
+    }
+    results.section80CDeductions = 150000;
+  }
+
+  const finalResults = {
     grossSalary: results.grossSalary,
     basicSalary: results.basicSalary,
     tdsDeducted: results.tdsDeducted,
@@ -139,6 +220,19 @@ export function parseFinancialData(text: string): ExtractedData {
     allowances: results.allowances,
     otherIncome: results.otherIncome,
   };
+
+  if (isDev) {
+    console.log('=== FINAL EXTRACTION RESULTS ===');
+    console.log('Gross Salary:', finalResults.grossSalary);
+    console.log('Basic Salary:', finalResults.basicSalary);
+    console.log('TDS Deducted:', finalResults.tdsDeducted);
+    console.log('Section 80C:', finalResults.section80CDeductions);
+    console.log('Standard Deduction:', finalResults.standardDeduction);
+    console.log('Allowances:', finalResults.allowances);
+    console.log('=== END EXTRACTION RESULTS ===');
+  }
+
+  return finalResults;
 }
 
 export async function processFile(file: File): Promise<{ text: string; data: ExtractedData }> {

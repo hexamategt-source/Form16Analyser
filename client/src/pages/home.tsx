@@ -5,11 +5,14 @@ import { DataExtraction } from '@/components/DataExtraction';
 import { AdditionalInputs } from '@/components/AdditionalInputs';
 import { TaxCalculation } from '@/components/TaxCalculation';
 import { Dashboard } from '@/components/Dashboard';
+import { SavedSessions } from '@/components/SavedSessions';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { calculateTax } from '@/lib/taxCalculation';
 import { extractedDataSchema } from '@shared/schema';
+import { autoSaveSession } from '@/lib/localStorage';
+import { useToast } from '@/hooks/use-toast';
 import type { ExtractedData, AdditionalInputs as AdditionalInputsType, TaxCalculation as TaxCalculationType } from '@shared/schema';
 
 const steps = [
@@ -55,6 +58,7 @@ export default function Home() {
   });
   const [taxCalculation, setTaxCalculation] = useState<TaxCalculationType | null>(null);
   const [error, setError] = useState<string>('');
+  const { toast } = useToast();
 
   // Check for demo mode
   const isDemoMode = import.meta.env.VITE_DEMO_MODE === 'true' || 
@@ -87,9 +91,31 @@ export default function Home() {
       setTaxCalculation(calculation);
       setCurrentStep(4);
       setError('');
+      
+      // Auto-save the session
+      autoSaveSession(extractedData, additionalInputs, calculation);
     } catch (error) {
       setError('Failed to calculate tax. Please check your inputs.');
     }
+  };
+
+  const handleLoadSession = (loadedExtractedData: ExtractedData, loadedAdditionalInputs: AdditionalInputsType, loadedTaxCalculation?: TaxCalculationType) => {
+    setExtractedData(loadedExtractedData);
+    setAdditionalInputs(loadedAdditionalInputs);
+    setExtractedText('Loaded from saved session');
+    
+    if (loadedTaxCalculation) {
+      setTaxCalculation(loadedTaxCalculation);
+      setCurrentStep(4);
+    } else {
+      // If no tax calculation, go to additional inputs step
+      setCurrentStep(3);
+    }
+    
+    toast({
+      title: 'Session Loaded',
+      description: 'Your saved tax calculation has been loaded successfully.'
+    });
   };
 
   const handleError = (errorMessage: string) => {
@@ -114,16 +140,40 @@ export default function Home() {
       {/* Clean Professional Header */}
       <header className="bg-gradient-to-r from-blue-600 via-purple-600 to-indigo-600 shadow-xl">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <div className="flex items-center justify-center">
+          <div className="flex items-center justify-between">
             <div className="flex items-center space-x-4">
               <div className="bg-white/20 backdrop-blur-sm text-white rounded-2xl p-3 shadow-lg">
                 <Calculator className="w-8 h-8" />
               </div>
-              <div className="text-center">
+              <div className="text-center sm:text-left">
                 <h1 className="text-2xl sm:text-3xl font-bold text-white">Form 16 Tax Assistant</h1>
                 <p className="text-blue-100 font-medium">Refund and Regime Optimizer</p>
               </div>
             </div>
+            
+            {/* Saved Sessions Access */}
+            <div className="hidden sm:block">
+              {(extractedData.grossSalary > 0 || currentStep > 1) && (
+                <SavedSessions
+                  extractedData={extractedData}
+                  additionalInputs={additionalInputs}
+                  taxCalculation={taxCalculation}
+                  onLoadSession={handleLoadSession}
+                />
+              )}
+            </div>
+          </div>
+          
+          {/* Mobile Saved Sessions */}
+          <div className="sm:hidden mt-4 flex justify-center">
+            {(extractedData.grossSalary > 0 || currentStep > 1) && (
+              <SavedSessions
+                extractedData={extractedData}
+                additionalInputs={additionalInputs}
+                taxCalculation={taxCalculation}
+                onLoadSession={handleLoadSession}
+              />
+            )}
           </div>
         </div>
       </header>

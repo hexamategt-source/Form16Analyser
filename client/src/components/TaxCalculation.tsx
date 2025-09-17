@@ -1,8 +1,11 @@
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { CheckCircle, TrendingUp, TrendingDown, DollarSign, Receipt, HandCoins, BarChart3 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { CheckCircle, TrendingUp, TrendingDown, DollarSign, Receipt, HandCoins, BarChart3, Download } from 'lucide-react';
 import type { TaxCalculation, ExtractedData, AdditionalInputs } from '@shared/schema';
 import { getTaxSavingTips } from '@/lib/taxCalculation';
+import { generateTaxCalculationPDF } from '@/lib/pdfExport';
+import { useState } from 'react';
 
 interface TaxCalculationProps {
   calculation: TaxCalculation;
@@ -12,6 +15,23 @@ interface TaxCalculationProps {
 
 export function TaxCalculation({ calculation, extractedData, additionalInputs }: TaxCalculationProps) {
   const taxSavingTips = getTaxSavingTips(extractedData, additionalInputs);
+  const [isGeneratingPDF, setIsGeneratingPDF] = useState(false);
+
+  const handleExportPDF = async () => {
+    try {
+      setIsGeneratingPDF(true);
+      await generateTaxCalculationPDF({
+        calculation,
+        extractedData,
+        additionalInputs
+      });
+    } catch (error) {
+      console.error('Failed to generate PDF:', error);
+      // Could add a toast notification here
+    } finally {
+      setIsGeneratingPDF(false);
+    }
+  };
   
   const formatCurrency = (amount: number) => {
     return `₹${Math.abs(amount).toLocaleString()}`;
@@ -188,13 +208,35 @@ export function TaxCalculation({ calculation, extractedData, additionalInputs }:
               <span className="text-white font-medium">Best Option</span>
             </div>
           </div>
-          <div className="flex items-center justify-center space-x-3">
-            <div className="text-4xl font-bold text-white">
-              {formatCurrency(calculation.savings)}
+          <div className="flex flex-col items-center space-y-4">
+            <div className="flex items-center justify-center space-x-3">
+              <div className="text-4xl font-bold text-white">
+                {formatCurrency(calculation.savings)}
+              </div>
+              <div className="text-blue-100">
+                potential savings by choosing the {calculation.recommendedRegime === 'old' ? 'Old' : 'New'} regime
+              </div>
             </div>
-            <div className="text-blue-100">
-              potential savings by choosing the {calculation.recommendedRegime === 'old' ? 'Old' : 'New'} regime
-            </div>
+            
+            {/* Export PDF Button */}
+            <Button
+              onClick={handleExportPDF}
+              disabled={isGeneratingPDF}
+              className="bg-white/20 hover:bg-white/30 text-white border-white/30 px-6 py-2 rounded-lg transition-all duration-300 hover:scale-105 backdrop-blur-sm"
+              data-testid="button-export-pdf"
+            >
+              {isGeneratingPDF ? (
+                <>
+                  <div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent mr-2"></div>
+                  Generating PDF...
+                </>
+              ) : (
+                <>
+                  <Download className="w-4 h-4 mr-2" />
+                  Export PDF Report
+                </>
+              )}
+            </Button>
           </div>
         </div>
       </div>
