@@ -137,7 +137,7 @@ export function clearAllSessions(): void {
 }
 
 // Auto-save current session (debounced)
-let autoSaveTimeout: NodeJS.Timeout | null = null;
+let autoSaveTimeout: ReturnType<typeof setTimeout> | null = null;
 
 export function autoSaveSession(
   extractedData: ExtractedData,

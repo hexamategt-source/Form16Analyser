@@ -181,25 +181,204 @@ export function calculateTax(extractedData: ExtractedData, additionalInputs: Add
   }
 }
 
-export function getTaxSavingTips(extractedData: ExtractedData, additionalInputs: AdditionalInputs): string[] {
-  const tips: string[] = [];
-  
+export interface TaxSavingTip {
+  category: 'investment' | 'insurance' | 'loan' | 'strategy' | 'planning';
+  priority: 'high' | 'medium' | 'low';
+  title: string;
+  description: string;
+  potentialSaving: number;
+  actionItems: string[];
+  timeframe: 'immediate' | 'current_fy' | 'next_fy';
+}
+
+export function getIntelligentTaxSavingTips(extractedData: ExtractedData, additionalInputs: AdditionalInputs): TaxSavingTip[] {
+  const tips: TaxSavingTip[] = [];
+  const grossSalary = extractedData.grossSalary;
   const current80C = extractedData.section80CDeductions + additionalInputs.additional80C;
+  const calculation = calculateTax(extractedData, additionalInputs);
+  
+  // Calculate income brackets for personalized advice
+  const isHighIncome = grossSalary > 1500000;
+  const isMidIncome = grossSalary > 800000 && grossSalary <= 1500000;
+  const isLowIncome = grossSalary <= 800000;
+  
+  // 1. Section 80C Optimization
   if (current80C < 150000) {
-    tips.push(`Consider maximizing your 80C investments. You can invest ₹${(150000 - current80C).toLocaleString()} more.`);
+    const remaining80C = 150000 - current80C;
+    const monthlySaving = Math.ceil(remaining80C / 12);
+    
+    tips.push({
+      category: 'investment',
+      priority: 'high',
+      title: 'Maximize Section 80C Investments',
+      description: `You can save additional tax by investing ₹${remaining80C.toLocaleString()} more in 80C instruments.`,
+      potentialSaving: remaining80C * (isHighIncome ? 0.30 : isMidIncome ? 0.20 : 0.05),
+      actionItems: [
+        `Start SIP of ₹${monthlySaving.toLocaleString()}/month in ELSS mutual funds`,
+        'Consider PPF contribution for 15-year tax-free returns',
+        'Increase EPF voluntary contribution if available',
+        'Look into NSC, tax-saving FDs, or ULIP options'
+      ],
+      timeframe: 'current_fy'
+    });
   }
   
+  // 2. NPS (80CCD 1B) Optimization
   if (additionalInputs.employeeNpsContributions < 50000) {
-    tips.push(`Employee NPS contributions can provide additional deduction of ₹${(50000 - additionalInputs.employeeNpsContributions).toLocaleString()} under Section 80CCD(1B).`);
+    const remainingNPS = 50000 - additionalInputs.employeeNpsContributions;
+    
+    tips.push({
+      category: 'investment',
+      priority: isHighIncome ? 'high' : 'medium',
+      title: 'Additional NPS Contribution (80CCD 1B)',
+      description: `Invest ₹${remainingNPS.toLocaleString()} more in NPS for additional tax savings over and above 80C limit.`,
+      potentialSaving: remainingNPS * (isHighIncome ? 0.30 : isMidIncome ? 0.20 : 0.05),
+      actionItems: [
+        'Open NPS account if not already available',
+        `Set up monthly NPS contribution of ₹${Math.ceil(remainingNPS / 12).toLocaleString()}`,
+        'Choose appropriate asset allocation based on age and risk appetite',
+        'Consider Tier-II NPS for additional flexibility'
+      ],
+      timeframe: 'current_fy'
+    });
   }
   
-  if (additionalInputs.medicalInsurance === 0) {
-    tips.push('Health insurance premiums qualify for Section 80D deductions up to ₹25,000.');
+  // 3. Health Insurance (80D) Strategy
+  const maxHealthInsurance = isHighIncome ? 50000 : 25000; // Higher for senior citizens/high income
+  if (additionalInputs.medicalInsurance < maxHealthInsurance) {
+    const remainingInsurance = maxHealthInsurance - additionalInputs.medicalInsurance;
+    
+    tips.push({
+      category: 'insurance',
+      priority: 'high',
+      title: 'Health Insurance Premium Optimization',
+      description: `Increase health insurance coverage to claim ₹${remainingInsurance.toLocaleString()} more under Section 80D.`,
+      potentialSaving: remainingInsurance * (isHighIncome ? 0.30 : isMidIncome ? 0.20 : 0.05),
+      actionItems: [
+        'Review current health insurance coverage',
+        'Consider family floater or individual policies',
+        'Include parents in health insurance for additional deduction',
+        'Opt for preventive health check-up add-ons'
+      ],
+      timeframe: 'immediate'
+    });
   }
   
-  if (additionalInputs.homeLoanInterest === 0) {
-    tips.push('Home loan interest can be claimed as deduction under Section 24(b) up to ₹2,00,000.');
+  // 4. Home Loan Interest Strategy
+  if (additionalInputs.homeLoanInterest === 0 && isHighIncome) {
+    tips.push({
+      category: 'loan',
+      priority: 'medium',
+      title: 'Home Loan Interest Deduction',
+      description: 'If you have a home loan, claim interest deduction up to ₹2,00,000 under Section 24(b).',
+      potentialSaving: 200000 * 0.30, // Assuming high income tax rate
+      actionItems: [
+        'Collect interest certificate from bank',
+        'Ensure loan is in your name for claiming deduction',
+        'Consider pre-payment strategy for optimal tax benefit',
+        'Keep all loan-related documents organized'
+      ],
+      timeframe: 'current_fy'
+    });
   }
   
-  return tips;
+  // 5. Regime Selection Strategy
+  if (calculation.recommendedRegime === 'old') {
+    tips.push({
+      category: 'strategy',
+      priority: 'medium',
+      title: 'Old Tax Regime is Optimal',
+      description: `Continue with old regime and maximize deductions. You're saving ₹${calculation.savings.toLocaleString()} compared to new regime.`,
+      potentialSaving: calculation.savings,
+      actionItems: [
+        'Focus on maximizing available deductions',
+        'Plan investments before March 31st',
+        'Keep all investment proofs handy for filing',
+        'Review regime choice annually as income changes'
+      ],
+      timeframe: 'current_fy'
+    });
+  } else {
+    tips.push({
+      category: 'strategy',
+      priority: 'medium',
+      title: 'New Tax Regime is Better',
+      description: `Opt for new regime for ₹${calculation.savings.toLocaleString()} in savings. Focus on take-home salary optimization.`,
+      potentialSaving: calculation.savings,
+      actionItems: [
+        'Choose new regime while filing ITR',
+        'Reduce investment-linked expenses',
+        'Focus on increasing basic salary component',
+        'Consider employer NPS for the only available deduction'
+      ],
+      timeframe: 'current_fy'
+    });
+  }
+  
+  // 6. Advanced Planning for High Income Earners
+  if (isHighIncome) {
+    tips.push({
+      category: 'planning',
+      priority: 'medium',
+      title: 'Advanced Tax Planning Strategies',
+      description: 'Explore additional sophisticated tax planning options for high-income earners.',
+      potentialSaving: 100000, // Estimated
+      actionItems: [
+        'Consider HUF (Hindu Undivided Family) for income splitting',
+        'Explore charitable donations under 80G (100% deduction items)',
+        'Plan salary restructuring with tax-free components',
+        'Consider alternative investment structures like REITs',
+        'Consult a tax advisor for personalized strategies'
+      ],
+      timeframe: 'next_fy'
+    });
+  }
+  
+  // 7. Investment Diversification Tip
+  if (current80C > 100000) {
+    tips.push({
+      category: 'investment',
+      priority: 'low',
+      title: 'Investment Diversification Within 80C',
+      description: 'Diversify your 80C investments across different instruments for better returns and risk management.',
+      potentialSaving: 0,
+      actionItems: [
+        'Allocate 40-50% to ELSS funds for market-linked returns',
+        'Contribute to PPF for guaranteed returns',
+        'Consider life insurance if needed for family protection',
+        'Review and rebalance annually based on performance'
+      ],
+      timeframe: 'next_fy'
+    });
+  }
+  
+  // 8. TDS and Refund Optimization
+  if (calculation.oldRegime.isRefund || calculation.newRegime.isRefund) {
+    const refundAmount = Math.abs(calculation.recommendedRegime === 'old' ? calculation.oldRegime.afterTDS : calculation.newRegime.afterTDS);
+    
+    tips.push({
+      category: 'planning',
+      priority: 'high',
+      title: 'TDS Optimization',
+      description: `You're eligible for ₹${refundAmount.toLocaleString()} refund. Optimize TDS to improve cash flow.`,
+      potentialSaving: 0,
+      actionItems: [
+        'Submit Form 15G/15H if eligible to reduce TDS',
+        'Plan investments early in the year to submit proof to employer',
+        'File ITR early to get refund quickly',
+        'Consider quarterly TDS planning with payroll team'
+      ],
+      timeframe: 'immediate'
+    });
+  }
+  
+  // Sort tips by priority
+  const priorityOrder = { 'high': 3, 'medium': 2, 'low': 1 };
+  return tips.sort((a, b) => priorityOrder[b.priority] - priorityOrder[a.priority]);
+}
+
+// Backward compatibility function
+export function getTaxSavingTips(extractedData: ExtractedData, additionalInputs: AdditionalInputs): string[] {
+  const intelligentTips = getIntelligentTaxSavingTips(extractedData, additionalInputs);
+  return intelligentTips.map(tip => `${tip.title}: ${tip.description}`);
 }

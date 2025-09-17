@@ -112,10 +112,7 @@ export default function Home() {
       setCurrentStep(3);
     }
     
-    toast({
-      title: 'Session Loaded',
-      description: 'Your saved tax calculation has been loaded successfully.'
-    });
+    // Note: Toast notification is handled by SavedSessions component
   };
 
   const handleError = (errorMessage: string) => {

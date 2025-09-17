@@ -3,8 +3,9 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { CheckCircle, TrendingUp, TrendingDown, DollarSign, Receipt, HandCoins, BarChart3, Download } from 'lucide-react';
 import type { TaxCalculation, ExtractedData, AdditionalInputs } from '@shared/schema';
-import { getTaxSavingTips } from '@/lib/taxCalculation';
+import { getIntelligentTaxSavingTips } from '@/lib/taxCalculation';
 import { generateTaxCalculationPDF } from '@/lib/pdfExport';
+import { TaxTips } from '@/components/TaxTips';
 import { useState } from 'react';
 
 interface TaxCalculationProps {
@@ -14,7 +15,7 @@ interface TaxCalculationProps {
 }
 
 export function TaxCalculation({ calculation, extractedData, additionalInputs }: TaxCalculationProps) {
-  const taxSavingTips = getTaxSavingTips(extractedData, additionalInputs);
+  const intelligentTaxTips = getIntelligentTaxSavingTips(extractedData, additionalInputs);
   const [isGeneratingPDF, setIsGeneratingPDF] = useState(false);
 
   const handleExportPDF = async () => {
@@ -308,36 +309,9 @@ export function TaxCalculation({ calculation, extractedData, additionalInputs }:
         </div>
       </div>
 
-      {/* Tax-Saving Tips - Mobile Optimized */}
-      <div className="card-elevated mobile-slide-in mobile-performance-optimized">
-        <div className="card-spacing-mobile">
-          <div className="flex items-center space-x-3 mb-4 sm:mb-6">
-            <div className="bg-success/10 text-success p-2 rounded-lg touch-target">
-              <HandCoins className="w-5 h-5 sm:w-6 sm:h-6" />
-            </div>
-            <h3 className="heading-section">Tax-Saving Tips</h3>
-          </div>
-          <div className="bg-gradient-to-br from-muted/30 to-muted/10 rounded-lg sm:rounded-xl p-4 sm:p-6 border border-border">
-            <ul className="space-y-3 sm:space-y-4" data-testid="list-tax-tips">
-              {taxSavingTips.map((tip, index) => (
-                <li key={index} className="flex items-start space-x-3 sm:space-x-4 p-3 rounded-lg bg-background/50 border border-border/50 mobile-touch-feedback transition-all duration-200">
-                  <div className="w-5 h-5 sm:w-6 sm:h-6 bg-primary/10 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
-                    <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-primary rounded-full"></div>
-                  </div>
-                  <p className="text-xs sm:text-sm font-medium text-foreground leading-relaxed break-words">{tip}</p>
-                </li>
-              ))}
-              {taxSavingTips.length === 0 && (
-                <li className="flex items-start space-x-3 sm:space-x-4 p-3 rounded-lg bg-success/5 border border-success/20">
-                  <div className="w-5 h-5 sm:w-6 sm:h-6 bg-success/20 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
-                    <CheckCircle className="w-3 h-3 sm:w-4 sm:h-4 text-success" />
-                  </div>
-                  <p className="text-xs sm:text-sm font-medium text-foreground leading-relaxed break-words">You're already optimizing most tax-saving opportunities!</p>
-                </li>
-              )}
-            </ul>
-          </div>
-        </div>
+      {/* Enhanced Tax Optimization Tips */}
+      <div className="mt-6">
+        <TaxTips tips={intelligentTaxTips} />
       </div>
       </div>
     </div>
