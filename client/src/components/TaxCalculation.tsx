@@ -47,7 +47,7 @@ export function TaxCalculation({ calculation, extractedData, additionalInputs }:
   return (
     <div className="space-professional mobile-scroll-container w-full max-w-7xl mx-auto px-4">
       {/* Stunning Visual Tax Comparison */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-50 via-blue-50 to-purple-50 dark:from-slate-900 dark:via-blue-900 dark:to-purple-900 p-8 shadow-2xl border border-white/20">
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-50 via-blue-50 to-purple-50 dark:from-slate-900 dark:via-blue-900 dark:to-purple-900 p-8 shadow-2xl border border-white/20 tax-result-animate-in">
         <div className="absolute inset-0 bg-gradient-to-r from-blue-600/10 via-purple-600/10 to-indigo-600/10"></div>
         <div className="relative">
           <div className="text-center mb-8">
@@ -63,7 +63,7 @@ export function TaxCalculation({ calculation, extractedData, additionalInputs }:
           </div>
           
           {/* Visual Regime Comparison Cards */}
-          <div className="grid md:grid-cols-2 gap-8 mb-8">
+          <div className="grid md:grid-cols-2 gap-8 mb-8 regime-comparison-slide">
             {/* Old Regime - Stunning Card */}
             <div className="relative group" data-testid="card-old-regime">
               <div className="absolute inset-0 bg-gradient-to-r from-emerald-600 to-green-600 rounded-2xl opacity-75 group-hover:opacity-100 transition-opacity shadow-2xl"></div>
@@ -212,7 +212,7 @@ export function TaxCalculation({ calculation, extractedData, additionalInputs }:
           </div>
           <div className="flex flex-col items-center space-y-4">
             <div className="flex items-center justify-center space-x-3">
-              <div className="text-4xl font-bold text-white">
+              <div className="text-4xl font-bold text-white tax-savings-highlight">
                 {formatCurrency(calculation.savings)}
               </div>
               <div className="text-blue-100">
