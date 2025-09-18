@@ -1,5 +1,6 @@
 import OpenAI from "openai";
 import { GoogleGenerativeAI } from "@google/generative-ai";
+import Groq from "groq-sdk";
 import type { ExtractedData, LLMProvider } from "@shared/schema";
 
 // LLM Service interface with extractForm16Data method
@@ -268,6 +269,87 @@ export class XAIService implements LLMService {
   }
 }
 
+// Groq Service Implementation using groq-sdk
+export class GroqService implements LLMService {
+  private client: Groq;
+  private apiKey: string;
+
+  constructor(apiKey?: string) {
+    this.apiKey = apiKey || process.env.GROQ_API_KEY || '';
+    if (!this.apiKey) {
+      throw new Error('Groq API key not provided. Set GROQ_API_KEY environment variable.');
+    }
+    
+    this.client = new Groq({ 
+      apiKey: this.apiKey,
+    });
+  }
+
+  async validateConnection(): Promise<boolean> {
+    try {
+      const response = await this.client.chat.completions.create({
+        model: "llama-3.3-70b-versatile",
+        messages: [{ role: "user", content: "Hello" }],
+        max_tokens: 5,
+      });
+      return response.choices.length > 0;
+    } catch (error) {
+      console.error('Groq connection validation failed:', error);
+      return false;
+    }
+  }
+
+  getProviderName(): string {
+    return 'Groq Llama 3.3 70B';
+  }
+
+  async extractForm16Data(documentText: string): Promise<LLMExtractionResult> {
+    try {
+      const prompt = FORM16_EXTRACTION_PROMPT + documentText;
+
+      const response = await this.client.chat.completions.create({
+        model: "llama-3.3-70b-versatile", // Using the latest Llama model
+        messages: [
+          {
+            role: "system",
+            content: "You are an expert in Indian tax documents and Form 16 analysis. Always respond with valid JSON only."
+          },
+          {
+            role: "user",
+            content: prompt
+          }
+        ],
+        max_tokens: 4000,
+        temperature: 0.1, // Low temperature for consistent extraction
+      });
+
+      const content = response.choices[0]?.message?.content;
+      if (!content) {
+        throw new Error('Empty response from Groq');
+      }
+
+      const result = JSON.parse(content);
+
+      return {
+        success: true,
+        data: result.extractedData || {},
+        confidence: result.confidence || 0,
+        documentType: result.documentType || 'invalid',
+        validationIssues: result.validationIssues || []
+      };
+
+    } catch (error) {
+      console.error('Groq Form 16 extraction error:', error);
+      return {
+        success: false,
+        error: `Groq extraction failed: ${error instanceof Error ? error.message : 'Unknown error'}`,
+        confidence: 0,
+        documentType: 'invalid'
+      };
+    }
+  }
+}
+
 // Factory function to create LLM service instances using server-side API keys
 export function createLLMService(provider: LLMProvider, apiKey?: string): LLMService {
   let providerApiKey = apiKey;
@@ -284,6 +366,9 @@ export function createLLMService(provider: LLMProvider, apiKey?: string): LLMSer
       case 'xai':
         providerApiKey = process.env.XAI_API_KEY;
         break;
+      case 'groq':
+        providerApiKey = process.env.GROQ_API_KEY;
+        break;
     }
   }
   
@@ -298,6 +383,8 @@ export function createLLMService(provider: LLMProvider, apiKey?: string): LLMSer
       return new GeminiService(providerApiKey);
     case 'xai':
       return new XAIService(providerApiKey);
+    case 'groq':
+      return new GroqService(providerApiKey);
     default:
       throw new Error(`Unsupported LLM provider: ${provider}`);
   }
@@ -321,6 +408,8 @@ export function validateApiKeyFormat(provider: LLMProvider, apiKey: string): boo
       return apiKey.length > 20; // Basic length validation for Gemini
     case 'xai':
       return apiKey.startsWith('xai-') && apiKey.length > 20;
+    case 'groq':
+      return apiKey.startsWith('gsk_') && apiKey.length > 30; // Groq API keys start with gsk_
     default:
       return false;
   }

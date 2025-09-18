@@ -63,7 +63,7 @@ export const comparisonResultSchema = z.object({
 });
 
 // LLM Configuration schemas
-export const llmProviderSchema = z.enum(['openai', 'gemini', 'xai']);
+export const llmProviderSchema = z.enum(['openai', 'gemini', 'xai', 'groq']);
 
 export const llmConfigurationSchema = z.object({
   provider: llmProviderSchema.optional(),

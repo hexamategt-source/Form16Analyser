@@ -162,6 +162,20 @@
     font-feature-settings: 'cv01', 'cv02', 'cv03', 'cv04';
     font-optical-sizing: auto;
   }
+
+  /* Fix ResizeObserver loop error - common with chart components */
+  canvas {
+    pointer-events: none;
+  }
+  
+  canvas.chart-canvas {
+    pointer-events: auto;
+  }
+
+  /* Suppress ResizeObserver error overlay */
+  .error-overlay-container[data-error*="ResizeObserver"] {
+    display: none !important;
+  }
   
   h1, h2, h3, h4, h5, h6 {
     @apply font-semibold tracking-tight;

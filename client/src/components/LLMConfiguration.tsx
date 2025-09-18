@@ -38,7 +38,7 @@ import { apiRequest } from '@/lib/queryClient';
 import type { LLMProvider, LLMConfiguration } from '@shared/schema';
 
 const llmConfigSchema = z.object({
-  provider: z.enum(['openai', 'gemini', 'xai']).optional()
+  provider: z.enum(['openai', 'gemini', 'xai', 'groq']).optional()
 });
 
 type LLMConfigForm = z.infer<typeof llmConfigSchema>;
@@ -76,6 +76,15 @@ const providers = [
     bgColor: 'bg-purple-50 dark:bg-purple-950',
     borderColor: 'border-purple-200 dark:border-purple-800',
   },
+  {
+    id: 'groq' as const,
+    name: 'Groq Llama',
+    description: 'Ultra-fast inference with Llama 3.3 70B on Groq hardware',
+    icon: Sparkles,
+    color: 'text-orange-600',
+    bgColor: 'bg-orange-50 dark:bg-orange-950',
+    borderColor: 'border-orange-200 dark:border-orange-800',
+  },
 ];
 
 export function LLMConfiguration({ onConfigurationComplete, onSkip }: LLMConfigurationProps) {
@@ -96,13 +105,19 @@ export function LLMConfiguration({ onConfigurationComplete, onSkip }: LLMConfigu
 
   const testConnection = async (provider: LLMProvider): Promise<{ success: boolean; message: string }> => {
     try {
-      const response = await apiRequest('/api/test-llm-connection', {
+      const response = await fetch('/api/test-llm-connection', {
         method: 'POST',
-        body: { provider }
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ provider })
       });
+      
+      const data = await response.json();
+      
       return {
-        success: response.success && response.connectionValid,
-        message: response.message || 'Connection test completed'
+        success: data.success && data.connectionValid,
+        message: data.message || 'Connection test completed'
       };
     } catch (error) {
       return {
