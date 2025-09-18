@@ -48,6 +48,11 @@ interface LLMConfigurationProps {
   onSkip: () => void;
 }
 
+// Icon wrapper to ensure consistent behavior across different icon libraries
+const IconWrapper = ({ Icon, className }: { Icon: any; className: string }) => {
+  return <Icon className={className} />;
+};
+
 const providers = [
   {
     id: 'openai' as const,
@@ -252,7 +257,7 @@ export function LLMConfiguration({ onConfigurationComplete, onSkip }: LLMConfigu
                               data-testid={`option-${provider.id}`}
                             >
                               <div className="flex items-center gap-3">
-                                <provider.icon className={`w-4 h-4 ${provider.color}`} />
+                                <IconWrapper Icon={provider.icon} className={`w-4 h-4 ${provider.color}`} />
                                 <div>
                                   <div className="font-medium">{provider.name}</div>
                                 </div>
@@ -271,7 +276,7 @@ export function LLMConfiguration({ onConfigurationComplete, onSkip }: LLMConfigu
                   <Card className={`${selectedProviderInfo.bgColor} ${selectedProviderInfo.borderColor} border`}>
                     <CardContent className="p-4">
                       <div className="flex items-center gap-3">
-                        <selectedProviderInfo.icon className={`w-6 h-6 ${selectedProviderInfo.color}`} />
+                        <IconWrapper Icon={selectedProviderInfo.icon} className={`w-6 h-6 ${selectedProviderInfo.color}`} />
                         <div>
                           <h3 className="font-semibold text-sm">{selectedProviderInfo.name}</h3>
                           <p className="text-xs text-muted-foreground">
