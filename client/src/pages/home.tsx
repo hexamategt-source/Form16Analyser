@@ -211,7 +211,7 @@ export default function Home() {
 
       {/* Clean Step Indicator */}
       <div className="bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 sm:py-3">
           <div className="flex items-center justify-center">
             <div className="flex items-center space-x-8">
               {steps.map((step, index) => {
@@ -266,9 +266,9 @@ export default function Home() {
       </div>
 
       {/* Professional Main Content - Mobile Optimized */}
-      <main className="container-professional mobile-scroll-container py-4 sm:py-6">
+      <main className="container-professional mobile-scroll-container py-2 sm:py-3">
         {error && (
-          <Alert className="mb-6 sm:mb-8 border-destructive/20 bg-destructive-light text-destructive shadow-sm mobile-slide-in p-4 sm:p-6">
+          <Alert className="mb-3 sm:mb-4 border-destructive/20 bg-destructive-light text-destructive shadow-sm mobile-slide-in p-3 sm:p-4">
             <AlertDescription className="text-destructive font-medium text-sm sm:text-base break-words">
               {error}
             </AlertDescription>
@@ -277,7 +277,7 @@ export default function Home() {
 
         <div className="mobile-card-stack">
           {/* Main Content - Full Width */}
-          <div className="space-professional relative overflow-hidden mobile-performance-optimized max-w-4xl mx-auto">
+          <div className="space-y-3 sm:space-y-4 relative overflow-hidden mobile-performance-optimized max-w-4xl mx-auto">
             {/* Step 1: File Upload */}
             <div className={`transition-all duration-700 ease-in-out ${
               currentStep === 1 
@@ -367,14 +367,14 @@ export default function Home() {
         </div>
 
         {/* Professional Dashboard Charts Section - Mobile Optimized */}
-        <div className={`mt-8 sm:mt-12 transition-all duration-1000 ease-in-out mobile-performance-optimized ${
+        <div className={`mt-4 sm:mt-6 transition-all duration-1000 ease-in-out mobile-performance-optimized ${
           taxCalculation && currentStep === 4 
             ? 'opacity-100 translate-y-0 scale-100' 
             : 'opacity-0 translate-y-8 sm:translate-y-12 scale-95'
         }`}>
           {taxCalculation && currentStep === 4 && (
             <div className="mobile-slide-in">
-              <div className="text-center mb-6 sm:mb-8 max-w-7xl mx-auto px-4">
+              <div className="text-center mb-4 sm:mb-6 max-w-7xl mx-auto px-4">
                 <h2 className="heading-section mb-2">Tax Analysis Dashboard</h2>
                 <p className="text-professional mobile-fade-in">Visual insights into your tax calculations and savings opportunities</p>
               </div>
