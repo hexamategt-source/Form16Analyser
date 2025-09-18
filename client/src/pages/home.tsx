@@ -265,124 +265,99 @@ export default function Home() {
         </div>
       </div>
 
-      {/* Professional Main Content - Mobile Optimized */}
-      <main className="container-professional mobile-scroll-container">
+      {/* Dynamic Main Content - No Gap Layout */}
+      <main className="w-full">
+        {/* Error Alert - Direct positioning without wrapper gaps */}
         {error && (
-          <Alert className="mb-3 sm:mb-4 border-destructive/20 bg-destructive-light text-destructive shadow-sm mobile-slide-in p-3 sm:p-4">
-            <AlertDescription className="text-destructive font-medium text-sm sm:text-base break-words">
-              {error}
-            </AlertDescription>
-          </Alert>
+          <div className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6 lg:px-8 mb-4">
+            <Alert className="border-destructive/20 bg-destructive-light text-destructive shadow-sm mobile-slide-in p-3 sm:p-4">
+              <AlertDescription className="text-destructive font-medium text-sm sm:text-base break-words">
+                {error}
+              </AlertDescription>
+            </Alert>
+          </div>
         )}
 
-        <div className="mobile-card-stack">
-          {/* Main Content - Full Width */}
-          <div className="space-y-2 sm:space-y-3 relative overflow-hidden mobile-performance-optimized max-w-4xl mx-auto">
-            {/* Step 1: File Upload */}
-            <div className={`transition-all duration-700 ease-in-out ${
-              currentStep === 1 
-                ? 'opacity-100 translate-x-0 scale-100' 
-                : currentStep > 1 
-                  ? 'opacity-0 -translate-x-8 scale-95 pointer-events-none'
-                  : 'opacity-0 translate-x-8 scale-95 pointer-events-none'
-            }`}>
-              {(currentStep === 1 || currentStep > 1) && (
-                <div className="animate-slide-up">
-                  <FileUpload
-                    onDataExtracted={handleDataExtracted}
-                    onError={handleError}
-                  />
-                  
-                  {/* Demo Mode Skip Upload Button - Mobile Optimized */}
-                  {isDemoMode && currentStep === 1 && (
-                    <div className="card-featured mobile-slide-in">
-                      <div className="card-spacing-mobile">
-                        <div className="text-center space-y-4">
-                          <div className="flex items-center justify-center space-x-2">
-                            <div className="w-2 h-2 bg-primary rounded-full animate-bounce-soft" />
-                            <p className="text-sm font-medium text-primary mobile-fade-in break-words">
-                              Demo Mode: Skip file upload and use sample data for testing
-                            </p>
-                            <div className="w-2 h-2 bg-primary rounded-full animate-bounce-soft" style={{animationDelay: '0.5s'}} />
-                          </div>
-                          <Button 
-                            onClick={handleSkipUpload}
-                            className="mobile-button-secondary mobile-touch-feedback"
-                            data-testid="button-skip-upload"
-                          >
-                            <PlayCircle className="w-4 h-4 mr-2" />
-                            Use Sample Data
-                          </Button>
+        {/* Unified Content Container - Dynamic Height Based on Active Step */}
+        <div className="w-full">
+          {/* Step 1: File Upload */}
+          {currentStep === 1 && (
+            <div className="w-full animate-slide-up">
+              <div className="max-w-4xl mx-auto px-3 sm:px-4 md:px-6 lg:px-8 py-4 sm:py-6">
+                <FileUpload
+                  onDataExtracted={handleDataExtracted}
+                  onError={handleError}
+                />
+                
+                {/* Demo Mode Skip Upload Button - Mobile Optimized */}
+                {isDemoMode && (
+                  <div className="card-featured mobile-slide-in mt-4">
+                    <div className="card-spacing-mobile">
+                      <div className="text-center space-y-4">
+                        <div className="flex items-center justify-center space-x-2">
+                          <div className="w-2 h-2 bg-primary rounded-full animate-bounce-soft" />
+                          <p className="text-sm font-medium text-primary mobile-fade-in break-words">
+                            Demo Mode: Skip file upload and use sample data for testing
+                          </p>
+                          <div className="w-2 h-2 bg-primary rounded-full animate-bounce-soft" style={{animationDelay: '0.5s'}} />
                         </div>
+                        <Button 
+                          onClick={handleSkipUpload}
+                          className="mobile-button-secondary mobile-touch-feedback"
+                          data-testid="button-skip-upload"
+                        >
+                          <PlayCircle className="w-4 h-4 mr-2" />
+                          Use Sample Data
+                        </Button>
                       </div>
                     </div>
-                  )}
-                </div>
-              )}
-            </div>
-
-            {/* Step 2: Data Extraction */}
-            <div className={`transition-all duration-700 ease-in-out ${
-              currentStep === 2 
-                ? 'opacity-100 translate-x-0 scale-100' 
-                : currentStep > 2 
-                  ? 'opacity-0 -translate-x-8 scale-95'
-                  : 'opacity-0 translate-x-8 scale-95'
-            } ${currentStep !== 2 && currentStep < 2 ? 'absolute inset-0 pointer-events-none' : ''} ${
-              currentStep > 2 ? 'pointer-events-none' : ''
-            }`}>
-              {currentStep >= 2 && (
-                <div className="animate-slide-in-right">
-                  <DataExtraction
-                    extractedText={extractedText}
-                    extractedData={extractedData}
-                    onDataChange={handleDataChange}
-                    onNext={handleNextFromExtraction}
-                  />
-                </div>
-              )}
-            </div>
-
-            {/* Step 3: Additional Inputs */}
-            <div className={`transition-all duration-700 ease-in-out ${
-              currentStep === 3 
-                ? 'opacity-100 translate-x-0 scale-100' 
-                : currentStep > 3 
-                  ? 'opacity-0 -translate-x-8 scale-95'
-                  : 'opacity-0 translate-x-8 scale-95'
-            } ${currentStep !== 3 && currentStep < 3 ? 'absolute inset-0 pointer-events-none' : ''} ${
-              currentStep > 3 ? 'pointer-events-none' : ''
-            }`}>
-              {currentStep >= 3 && (
-                <div className="animate-slide-in-left">
-                  <AdditionalInputs
-                    inputs={additionalInputs}
-                    onInputsChange={handleInputsChange}
-                    onCalculate={handleCalculateTax}
-                  />
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-
-        {/* Professional Dashboard Charts Section - Mobile Optimized */}
-        <div className={`transition-all duration-1000 ease-in-out mobile-performance-optimized ${
-          taxCalculation && currentStep === 4 
-            ? 'opacity-100 translate-y-0 scale-100' 
-            : 'opacity-0 translate-y-8 sm:translate-y-12 scale-95'
-        }`}>
-          {taxCalculation && currentStep === 4 && (
-            <div className="mobile-slide-in">
-              <div className="text-center mb-4 sm:mb-6 max-w-7xl mx-auto px-4">
-                <h2 className="heading-section mb-2">Tax Analysis Dashboard</h2>
-                <p className="text-professional mobile-fade-in">Visual insights into your tax calculations and savings opportunities</p>
+                  </div>
+                )}
               </div>
-              <Dashboard
-                calculation={taxCalculation}
-                extractedData={extractedData}
-                additionalInputs={additionalInputs}
-              />
+            </div>
+          )}
+
+          {/* Step 2: Data Extraction */}
+          {currentStep === 2 && (
+            <div className="w-full animate-slide-in-right">
+              <div className="max-w-4xl mx-auto px-3 sm:px-4 md:px-6 lg:px-8 py-4 sm:py-6">
+                <DataExtraction
+                  extractedText={extractedText}
+                  extractedData={extractedData}
+                  onDataChange={handleDataChange}
+                  onNext={handleNextFromExtraction}
+                />
+              </div>
+            </div>
+          )}
+
+          {/* Step 3: Additional Inputs */}
+          {currentStep === 3 && (
+            <div className="w-full animate-slide-in-left">
+              <div className="max-w-4xl mx-auto px-3 sm:px-4 md:px-6 lg:px-8 py-4 sm:py-6">
+                <AdditionalInputs
+                  inputs={additionalInputs}
+                  onInputsChange={handleInputsChange}
+                  onCalculate={handleCalculateTax}
+                />
+              </div>
+            </div>
+          )}
+
+          {/* Step 4: Dashboard - Now in Same Flow, No Gap */}
+          {currentStep === 4 && taxCalculation && (
+            <div className="w-full animate-slide-in">
+              <div className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6 lg:px-8 py-4 sm:py-6">
+                <div className="text-center mb-4 sm:mb-6">
+                  <h2 className="heading-section mb-2">Tax Analysis Dashboard</h2>
+                  <p className="text-professional mobile-fade-in">Visual insights into your tax calculations and savings opportunities</p>
+                </div>
+                <Dashboard
+                  calculation={taxCalculation}
+                  extractedData={extractedData}
+                  additionalInputs={additionalInputs}
+                />
+              </div>
             </div>
           )}
         </div>
