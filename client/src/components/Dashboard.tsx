@@ -325,7 +325,7 @@ export function Dashboard({ calculation, extractedData, additionalInputs }: Dash
   const isOldRegimeBetter = calculation.recommendedRegime === 'old';
 
   return (
-    <div className="space-professional mobile-scroll-container">
+    <div className="space-professional mobile-scroll-container w-full max-w-7xl mx-auto">
       {/* Dashboard Header - Mobile Optimized */}
       <div className="card-professional mobile-slide-in mobile-performance-optimized">
         <div className="card-spacing-mobile">

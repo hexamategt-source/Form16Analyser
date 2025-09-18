@@ -3,7 +3,6 @@ import { Calculator, CheckCircle, FileText, DollarSign, BarChart3, PlayCircle } 
 import { FileUpload } from '@/components/FileUpload';
 import { DataExtraction } from '@/components/DataExtraction';
 import { AdditionalInputs } from '@/components/AdditionalInputs';
-import { TaxCalculation } from '@/components/TaxCalculation';
 import { Dashboard } from '@/components/Dashboard';
 import { SavedSessions } from '@/components/SavedSessions';
 import { Alert, AlertDescription } from '@/components/ui/alert';
@@ -19,8 +18,7 @@ const steps = [
   { id: 1, name: 'Upload Form 16', icon: FileText },
   { id: 2, name: 'Extract Data', icon: FileText },
   { id: 3, name: 'Additional Inputs', icon: DollarSign },
-  { id: 4, name: 'Tax Calculation', icon: Calculator },
-  { id: 5, name: 'Dashboard', icon: BarChart3 },
+  { id: 4, name: 'Dashboard', icon: BarChart3 },
 ];
 
 // Sample data for demo mode
@@ -56,13 +54,14 @@ export default function Home() {
     section80D: 0,
     section80G: 0,
   });
-  const [taxCalculation, setTaxCalculation] = useState<TaxCalculationType | null>(null);
+  const [taxCalculation, setTaxCalculation] = useState<TaxCalculationType | undefined>(undefined);
   const [error, setError] = useState<string>('');
   const { toast } = useToast();
 
   // Check for demo mode
   const isDemoMode = import.meta.env.VITE_DEMO_MODE === 'true' || 
-    new URLSearchParams(window.location.search).get('demo') === '1';
+    new URLSearchParams(window.location.search).get('demo') === '1' ||
+    import.meta.env.DEV;
 
   // Expose tax testing function in development mode
   useEffect(() => {
@@ -276,9 +275,9 @@ export default function Home() {
           </Alert>
         )}
 
-        <div className="mobile-card-stack lg:grid lg:grid-cols-3 lg:gap-8 xl:gap-12">
-          {/* Left Column - Main Content */}
-          <div className="lg:col-span-2 space-professional relative overflow-hidden mobile-performance-optimized">
+        <div className="mobile-card-stack">
+          {/* Main Content - Full Width */}
+          <div className="space-professional relative overflow-hidden mobile-performance-optimized max-w-4xl mx-auto">
             {/* Step 1: File Upload */}
             <div className={`transition-all duration-700 ease-in-out ${
               currentStep === 1 
@@ -365,46 +364,25 @@ export default function Home() {
               )}
             </div>
           </div>
-
-          {/* Right Column - Tax Calculation Results - Mobile Optimized */}
-          <div className="lg:col-span-1">
-            <div className={`transition-all duration-700 ease-in-out mobile-performance-optimized ${
-              taxCalculation 
-                ? 'opacity-100 translate-y-0 scale-100' 
-                : 'opacity-0 translate-y-4 sm:translate-y-8 scale-95'
-            }`}>
-              {taxCalculation && (
-                <div className="mobile-slide-in">
-                  <TaxCalculation
-                    calculation={taxCalculation}
-                    extractedData={extractedData}
-                    additionalInputs={additionalInputs}
-                  />
-                </div>
-              )}
-            </div>
-          </div>
         </div>
 
         {/* Professional Dashboard Charts Section - Mobile Optimized */}
         <div className={`mt-8 sm:mt-12 transition-all duration-1000 ease-in-out mobile-performance-optimized ${
-          taxCalculation && currentStep >= 4 
+          taxCalculation && currentStep === 4 
             ? 'opacity-100 translate-y-0 scale-100' 
             : 'opacity-0 translate-y-8 sm:translate-y-12 scale-95'
         }`}>
-          {taxCalculation && currentStep >= 4 && (
+          {taxCalculation && currentStep === 4 && (
             <div className="mobile-slide-in">
-              <div className="text-center mb-6 sm:mb-8">
+              <div className="text-center mb-6 sm:mb-8 max-w-7xl mx-auto px-4">
                 <h2 className="heading-section mb-2">Tax Analysis Dashboard</h2>
                 <p className="text-professional mobile-fade-in">Visual insights into your tax calculations and savings opportunities</p>
               </div>
-              <div className="mobile-chart-container">
-                <Dashboard
-                  calculation={taxCalculation}
-                  extractedData={extractedData}
-                  additionalInputs={additionalInputs}
-                />
-              </div>
+              <Dashboard
+                calculation={taxCalculation}
+                extractedData={extractedData}
+                additionalInputs={additionalInputs}
+              />
             </div>
           )}
         </div>
