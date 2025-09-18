@@ -62,6 +62,17 @@ export const comparisonResultSchema = z.object({
   }),
 });
 
+// LLM Configuration schemas
+export const llmProviderSchema = z.enum(['openai', 'gemini', 'xai']);
+
+export const llmConfigurationSchema = z.object({
+  provider: llmProviderSchema.optional(),
+  isConfigured: z.boolean().default(false),
+  skipLLM: z.boolean().default(false),
+});
+
+export type LLMProvider = z.infer<typeof llmProviderSchema>;
+export type LLMConfiguration = z.infer<typeof llmConfigurationSchema>;
 export type ExtractedData = z.infer<typeof extractedDataSchema>;
 export type AdditionalInputs = z.infer<typeof additionalInputsSchema>;
 export type TaxCalculation = z.infer<typeof taxCalculationSchema>;

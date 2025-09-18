@@ -3,15 +3,22 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Upload, FileText, Image } from 'lucide-react';
-import { processFile } from '@/lib/dataExtraction';
-import type { ExtractedData } from '@shared/schema';
+import { processFile, processFileWithLLM } from '@/lib/dataExtraction';
+import type { ExtractedData, LLMConfiguration } from '@shared/schema';
 
 interface FileUploadProps {
-  onDataExtracted: (text: string, data: ExtractedData) => void;
+  onDataExtracted: (text: string, data: ExtractedData, metadata?: {
+    method: 'llm' | 'regex' | 'manual';
+    confidence: number;
+    documentType?: 'form16a' | 'form16b' | 'invalid';
+    validationIssues?: string[];
+    llmProvider?: string;
+  }) => void;
   onError: (error: string) => void;
+  llmConfiguration?: LLMConfiguration;
 }
 
-export function FileUpload({ onDataExtracted, onError }: FileUploadProps) {
+export function FileUpload({ onDataExtracted, onError, llmConfiguration }: FileUploadProps) {
   const [isProcessing, setIsProcessing] = useState(false);
   const [progress, setProgress] = useState(0);
   const [dragOver, setDragOver] = useState(false);
@@ -38,15 +45,34 @@ export function FileUpload({ onDataExtracted, onError }: FileUploadProps) {
 
     try {
       setProgress(30);
-      const { text, data } = await processFile(file);
-      setProgress(80);
       
-      setTimeout(() => {
-        setProgress(100);
-        onDataExtracted(text, data);
-        setIsProcessing(false);
-        setProgress(0);
-      }, 500);
+      // Use LLM extraction if configured, otherwise fallback to traditional extraction
+      if (llmConfiguration?.isConfigured && !llmConfiguration?.skipLLM && llmConfiguration?.provider && llmConfiguration?.apiKey) {
+        const { text, data, metadata } = await processFileWithLLM(file, {
+          provider: llmConfiguration.provider,
+          apiKey: llmConfiguration.apiKey,
+          skipLLM: false
+        });
+        setProgress(80);
+        
+        setTimeout(() => {
+          setProgress(100);
+          onDataExtracted(text, data, metadata);
+          setIsProcessing(false);
+          setProgress(0);
+        }, 500);
+      } else {
+        // Traditional extraction
+        const { text, data } = await processFile(file);
+        setProgress(80);
+        
+        setTimeout(() => {
+          setProgress(100);
+          onDataExtracted(text, data);
+          setIsProcessing(false);
+          setProgress(0);
+        }, 500);
+      }
     } catch (error) {
       setIsProcessing(false);
       setProgress(0);

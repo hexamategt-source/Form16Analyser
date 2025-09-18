@@ -249,3 +249,137 @@ export async function processFile(file: File): Promise<{ text: string; data: Ext
   const data = parseFinancialData(text);
   return { text, data };
 }
+
+// Enhanced processFile function with LLM integration
+export async function processFileWithLLM(
+  file: File, 
+  llmConfig?: { 
+    provider?: 'openai' | 'gemini' | 'xai'; 
+    apiKey?: string; 
+    skipLLM?: boolean; 
+  }
+): Promise<{ 
+  text: string; 
+  data: ExtractedData; 
+  metadata: {
+    method: 'llm' | 'regex' | 'manual';
+    confidence: number;
+    documentType?: 'form16a' | 'form16b' | 'invalid';
+    validationIssues?: string[];
+    llmProvider?: string;
+  };
+}> {
+  // First extract text from the file
+  let text: string;
+
+  if (file.type === 'application/pdf') {
+    text = await extractTextFromPDF(file);
+  } else if (file.type.startsWith('image/')) {
+    text = await extractTextFromImage(file);
+  } else {
+    throw new Error('Unsupported file type. Please upload a PDF or image file.');
+  }
+
+  // If LLM is configured and not skipped, try LLM extraction first
+  if (llmConfig?.provider && llmConfig?.apiKey && !llmConfig?.skipLLM) {
+    try {
+      const response = await fetch('/api/extract-with-llm', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          documentText: text,
+          config: {
+            provider: llmConfig.provider,
+            apiKey: llmConfig.apiKey,
+            skipLLM: false,
+            enableFallback: true
+          }
+        })
+      });
+
+      if (response.ok) {
+        const result = await response.json();
+        
+        if (result.success && result.data) {
+          return {
+            text,
+            data: result.data,
+            metadata: {
+              method: result.extractionMethod,
+              confidence: result.confidence,
+              documentType: result.documentType,
+              validationIssues: result.validationIssues || [],
+              llmProvider: result.llmProvider
+            }
+          };
+        } else {
+          console.warn('LLM extraction failed, falling back to regex:', result.error);
+        }
+      } else {
+        console.warn('LLM API request failed, falling back to regex');
+      }
+    } catch (error) {
+      console.warn('LLM extraction error, falling back to regex:', error);
+    }
+  }
+
+  // Fallback to traditional regex extraction
+  const data = parseFinancialData(text);
+  
+  // Calculate confidence for regex extraction
+  const confidence = calculateRegexConfidence(data);
+  
+  return {
+    text,
+    data,
+    metadata: {
+      method: 'regex',
+      confidence,
+      validationIssues: validateDataConsistency(data)
+    }
+  };
+}
+
+// Helper function to calculate confidence for regex extraction
+function calculateRegexConfidence(data: ExtractedData): number {
+  let score = 0;
+  let maxScore = 7;
+
+  if (data.grossSalary > 0) score += 2;
+  if (data.basicSalary > 0) score += 1;
+  if (data.tdsDeducted > 0) score += 2;
+  if (data.section80CDeductions > 0) score += 1;
+  if (data.standardDeduction > 0) score += 0.5;
+  if (data.allowances > 0) score += 0.5;
+
+  return Math.min(score / maxScore, 1.0);
+}
+
+// Helper function to validate data consistency
+function validateDataConsistency(data: ExtractedData): string[] {
+  const issues: string[] = [];
+
+  if (data.tdsDeducted > data.grossSalary) {
+    issues.push('TDS amount appears to be higher than gross salary');
+  }
+
+  if (data.basicSalary > data.grossSalary) {
+    issues.push('Basic salary appears to be higher than gross salary');
+  }
+
+  if (data.grossSalary > 0 && data.grossSalary < 100000) {
+    issues.push('Gross salary appears to be unusually low');
+  }
+
+  if (data.section80CDeductions > 150000) {
+    issues.push('Section 80C deductions exceed the legal limit of ₹1,50,000');
+  }
+
+  if (data.grossSalary === 0 && data.tdsDeducted === 0) {
+    issues.push('No significant financial data could be extracted');
+  }
+
+  return issues;
+}

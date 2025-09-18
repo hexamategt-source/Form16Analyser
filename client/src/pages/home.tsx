@@ -1,10 +1,11 @@
 import { useState, useEffect } from 'react';
-import { Calculator, CheckCircle, FileText, DollarSign, BarChart3, PlayCircle } from 'lucide-react';
+import { Calculator, CheckCircle, FileText, DollarSign, BarChart3, PlayCircle, Brain } from 'lucide-react';
 import { FileUpload } from '@/components/FileUpload';
 import { DataExtraction } from '@/components/DataExtraction';
 import { AdditionalInputs } from '@/components/AdditionalInputs';
 import { Dashboard } from '@/components/Dashboard';
 import { SavedSessions } from '@/components/SavedSessions';
+import { LLMConfiguration } from '@/components/LLMConfiguration';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -12,9 +13,10 @@ import { calculateTax, runAllTaxTests } from '@/lib/taxCalculation';
 import { extractedDataSchema } from '@shared/schema';
 import { autoSaveSession } from '@/lib/localStorage';
 import { useToast } from '@/hooks/use-toast';
-import type { ExtractedData, AdditionalInputs as AdditionalInputsType, TaxCalculation as TaxCalculationType } from '@shared/schema';
+import type { ExtractedData, AdditionalInputs as AdditionalInputsType, TaxCalculation as TaxCalculationType, LLMConfiguration as LLMConfigurationType } from '@shared/schema';
 
 const steps = [
+  { id: 0, name: 'LLM Setup', icon: Brain },
   { id: 1, name: 'Upload Form 16', icon: FileText },
   { id: 2, name: 'Extract Data', icon: FileText },
   { id: 3, name: 'Additional Inputs', icon: DollarSign },
@@ -33,7 +35,11 @@ const sampleData: ExtractedData = {
 };
 
 export default function Home() {
-  const [currentStep, setCurrentStep] = useState(1);
+  const [currentStep, setCurrentStep] = useState(0);
+  const [llmConfiguration, setLLMConfiguration] = useState<LLMConfigurationType>({
+    isConfigured: false,
+    skipLLM: false,
+  });
   const [extractedText, setExtractedText] = useState('');
   const [extractedData, setExtractedData] = useState<ExtractedData>({
     grossSalary: 0,
@@ -44,6 +50,14 @@ export default function Home() {
     allowances: 0,
     otherIncome: 0,
   });
+  const [extractionMetadata, setExtractionMetadata] = useState<{
+    method: 'llm' | 'regex' | 'manual';
+    confidence: number;
+    documentType?: 'form16a' | 'form16b' | 'invalid';
+    validationIssues?: string[];
+    llmProvider?: string;
+  } | undefined>(undefined);
+  const [uploadedFile, setUploadedFile] = useState<File | undefined>(undefined);
   const [additionalInputs, setAdditionalInputs] = useState<AdditionalInputsType>({
     additional80C: 0,
     homeLoanInterest: 0,
@@ -98,13 +112,59 @@ export default function Home() {
     }
   }, []);
 
-  const handleDataExtracted = (text: string, data: ExtractedData) => {
+  const handleLLMConfigurationComplete = (config: LLMConfigurationType) => {
+    setLLMConfiguration(config);
+    setCurrentStep(1);
+    setError('');
+  };
+
+  const handleLLMSkip = () => {
+    const config: LLMConfigurationType = {
+      isConfigured: false,
+      skipLLM: true,
+    };
+    setLLMConfiguration(config);
+    setCurrentStep(1);
+    setError('');
+  };
+
+  const handleDataExtracted = (
+    text: string, 
+    data: ExtractedData, 
+    metadata?: {
+      method: 'llm' | 'regex' | 'manual';
+      confidence: number;
+      documentType?: 'form16a' | 'form16b' | 'invalid';
+      validationIssues?: string[];
+      llmProvider?: string;
+    }
+  ) => {
     setExtractedText(text);
     // Ensure all required fields are present with proper defaults via schema parsing
     const safeData = extractedDataSchema.parse(data);
     setExtractedData(prev => ({ ...prev, ...safeData }));
+    setExtractionMetadata(metadata);
     setCurrentStep(2);
     setError('');
+  };
+
+  const handleRetryExtraction = async () => {
+    if (!uploadedFile) {
+      handleError('No file available for re-extraction. Please upload the file again.');
+      return;
+    }
+
+    try {
+      setCurrentStep(1); // Go back to upload step
+      setError('');
+      setExtractionMetadata(undefined);
+      
+      // Force re-upload processing
+      const event = new Event('retry-extraction');
+      // The FileUpload component will handle the re-processing
+    } catch (error) {
+      handleError('Failed to retry extraction. Please try uploading the file again.');
+    }
   };
 
   const handleDataChange = (data: ExtractedData) => {
@@ -184,7 +244,7 @@ export default function Home() {
             
             {/* Saved Sessions Access */}
             <div className="hidden sm:block">
-              {(extractedData.grossSalary > 0 || currentStep > 1) && (
+              {(extractedData.grossSalary > 0 || currentStep > 0) && (
                 <SavedSessions
                   extractedData={extractedData}
                   additionalInputs={additionalInputs}
@@ -197,7 +257,7 @@ export default function Home() {
           
           {/* Mobile Saved Sessions */}
           <div className="sm:hidden mt-4 flex justify-center">
-            {(extractedData.grossSalary > 0 || currentStep > 1) && (
+            {(extractedData.grossSalary > 0 || currentStep > 0) && (
               <SavedSessions
                 extractedData={extractedData}
                 additionalInputs={additionalInputs}
@@ -280,6 +340,14 @@ export default function Home() {
 
         {/* Unified Content Container - Dynamic Height Based on Active Step */}
         <div className="w-full">
+          {/* Step 0: LLM Configuration */}
+          {currentStep === 0 && (
+            <LLMConfiguration
+              onConfigurationComplete={handleLLMConfigurationComplete}
+              onSkip={handleLLMSkip}
+            />
+          )}
+
           {/* Step 1: File Upload */}
           {currentStep === 1 && (
             <div className="w-full animate-slide-up">
@@ -287,6 +355,7 @@ export default function Home() {
                 <FileUpload
                   onDataExtracted={handleDataExtracted}
                   onError={handleError}
+                  llmConfiguration={llmConfiguration}
                 />
                 
                 {/* Demo Mode Skip Upload Button - Mobile Optimized */}
@@ -326,6 +395,9 @@ export default function Home() {
                   extractedData={extractedData}
                   onDataChange={handleDataChange}
                   onNext={handleNextFromExtraction}
+                  llmConfiguration={llmConfiguration}
+                  extractionMetadata={extractionMetadata}
+                  onRetryExtraction={handleRetryExtraction}
                 />
               </div>
             </div>

@@ -3,8 +3,20 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { FileText, DollarSign, ArrowRight } from 'lucide-react';
-import type { ExtractedData } from '@shared/schema';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { 
+  FileText, 
+  DollarSign, 
+  ArrowRight, 
+  Brain, 
+  CheckCircle, 
+  AlertTriangle, 
+  RefreshCw,
+  Sparkles,
+  Loader2
+} from 'lucide-react';
+import type { ExtractedData, LLMConfiguration } from '@shared/schema';
 import { useState, useCallback } from 'react';
 
 interface DataExtractionProps {
@@ -12,9 +24,26 @@ interface DataExtractionProps {
   extractedData: ExtractedData;
   onDataChange: (data: ExtractedData) => void;
   onNext?: () => void;
+  llmConfiguration?: LLMConfiguration;
+  extractionMetadata?: {
+    method: 'llm' | 'regex' | 'manual';
+    confidence: number;
+    documentType?: 'form16a' | 'form16b' | 'invalid';
+    validationIssues?: string[];
+    llmProvider?: string;
+  };
+  onRetryExtraction?: () => void;
 }
 
-export function DataExtraction({ extractedText, extractedData, onDataChange, onNext }: DataExtractionProps) {
+export function DataExtraction({ 
+  extractedText, 
+  extractedData, 
+  onDataChange, 
+  onNext, 
+  llmConfiguration,
+  extractionMetadata,
+  onRetryExtraction 
+}: DataExtractionProps) {
   const [focusedField, setFocusedField] = useState<string | null>(null);
   const [tempValues, setTempValues] = useState<Record<string, string>>({});
 
@@ -68,6 +97,48 @@ export function DataExtraction({ extractedText, extractedData, onDataChange, onN
     return formatCurrency(value);
   }, [focusedField, tempValues, extractedData, formatCurrency]);
 
+  // Get extraction method badge
+  const getExtractionBadge = () => {
+    if (!extractionMetadata) {
+      return <div className="status-success">Traditional Extraction</div>;
+    }
+
+    const { method, confidence, llmProvider } = extractionMetadata;
+    
+    if (method === 'llm') {
+      return (
+        <div className="flex items-center gap-2">
+          <Badge variant="default" className="bg-purple-100 text-purple-700 border-purple-200">
+            <Brain className="w-3 h-3 mr-1" />
+            AI Enhanced
+          </Badge>
+          <span className="text-xs text-muted-foreground">
+            {Math.round(confidence * 100)}% • {llmProvider}
+          </span>
+        </div>
+      );
+    } else if (method === 'regex') {
+      return (
+        <div className="flex items-center gap-2">
+          <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200">
+            <Sparkles className="w-3 h-3 mr-1" />
+            Pattern Match
+          </Badge>
+          <span className="text-xs text-muted-foreground">
+            {Math.round(confidence * 100)}% confidence
+          </span>
+        </div>
+      );
+    } else {
+      return (
+        <Badge variant="secondary" className="bg-yellow-50 text-yellow-700 border-yellow-200">
+          <AlertTriangle className="w-3 h-3 mr-1" />
+          Manual Review
+        </Badge>
+      );
+    }
+  };
+
   return (
     <div className="space-professional mobile-scroll-container">
       {/* Professional Extracted Text Display - Mobile Optimized */}
@@ -100,8 +171,48 @@ export function DataExtraction({ extractedText, extractedData, onDataChange, onN
               </div>
               <h3 className="heading-subsection">Extracted Financial Data</h3>
             </div>
-            <div className="status-success self-start sm:self-auto">AI Verified</div>
+            <div className="self-start sm:self-auto">
+              {getExtractionBadge()}
+            </div>
           </div>
+          
+          {/* Validation Issues Display */}
+          {extractionMetadata?.validationIssues && extractionMetadata.validationIssues.length > 0 && (
+            <Alert className="mb-4 border-amber-200 bg-amber-50 dark:bg-amber-950 dark:border-amber-800">
+              <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+              <AlertDescription className="text-amber-800 dark:text-amber-200">
+                <div className="font-medium mb-2">Data Extraction Notes:</div>
+                <ul className="list-disc list-inside space-y-1 text-sm">
+                  {extractionMetadata.validationIssues.map((issue, index) => (
+                    <li key={index}>{issue}</li>
+                  ))}
+                </ul>
+                {onRetryExtraction && (
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    onClick={onRetryExtraction}
+                    className="mt-3 bg-amber-100 border-amber-300 text-amber-700 hover:bg-amber-200"
+                    data-testid="button-retry-extraction"
+                  >
+                    <RefreshCw className="w-4 h-4 mr-2" />
+                    Retry Extraction
+                  </Button>
+                )}
+              </AlertDescription>
+            </Alert>
+          )}
+
+          {/* Document Type Display */}
+          {extractionMetadata?.documentType && extractionMetadata.documentType !== 'invalid' && (
+            <div className="mb-4 p-3 bg-muted/50 rounded-lg">
+              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                <CheckCircle className="w-4 h-4 text-green-600" />
+                Document Type: <span className="font-medium capitalize">{extractionMetadata.documentType.replace('form', 'Form ')}</span>
+              </div>
+            </div>
+          )}
+
           <div className="mobile-form-grid">
             <div className="mobile-input-container space-y-2 mobile-fade-in">
               <Label htmlFor="grossSalary" className="text-sm font-medium">Gross Salary</Label>
