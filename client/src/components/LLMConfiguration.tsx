@@ -48,17 +48,12 @@ interface LLMConfigurationProps {
   onSkip: () => void;
 }
 
-// Icon wrapper to ensure consistent behavior across different icon libraries
-const IconWrapper = ({ Icon, className }: { Icon: any; className: string }) => {
-  return <Icon className={className} />;
-};
-
 const providers = [
   {
     id: 'openai' as const,
     name: 'OpenAI GPT-4',
     description: 'Advanced language model with excellent reasoning capabilities',
-    icon: SiOpenai,
+    iconType: 'openai',
     color: 'text-emerald-600',
     bgColor: 'bg-emerald-50 dark:bg-emerald-950',
     borderColor: 'border-emerald-200 dark:border-emerald-800',
@@ -67,7 +62,7 @@ const providers = [
     id: 'gemini' as const,
     name: 'Google Gemini',
     description: 'Google\'s powerful multimodal AI with fast processing',
-    icon: SiGoogle,
+    iconType: 'google',
     color: 'text-blue-600',
     bgColor: 'bg-blue-50 dark:bg-blue-950',
     borderColor: 'border-blue-200 dark:border-blue-800',
@@ -76,7 +71,7 @@ const providers = [
     id: 'xai' as const,
     name: 'xAI Grok',
     description: 'Real-time AI with access to current information',
-    icon: Zap,
+    iconType: 'zap',
     color: 'text-purple-600',
     bgColor: 'bg-purple-50 dark:bg-purple-950',
     borderColor: 'border-purple-200 dark:border-purple-800',
@@ -85,12 +80,28 @@ const providers = [
     id: 'groq' as const,
     name: 'Groq Llama',
     description: 'Ultra-fast inference with Llama 3.3 70B on Groq hardware',
-    icon: Sparkles,
+    iconType: 'sparkles',
     color: 'text-orange-600',
     bgColor: 'bg-orange-50 dark:bg-orange-950',
     borderColor: 'border-orange-200 dark:border-orange-800',
   },
 ];
+
+// Safe icon renderer that won't cause Select component errors
+const renderProviderIcon = (iconType: string, className: string) => {
+  switch (iconType) {
+    case 'openai':
+      return <SiOpenai className={className} />;
+    case 'google':
+      return <SiGoogle className={className} />;
+    case 'zap':
+      return <Zap className={className} />;
+    case 'sparkles':
+      return <Sparkles className={className} />;
+    default:
+      return <Brain className={className} />;
+  }
+};
 
 export function LLMConfiguration({ onConfigurationComplete, onSkip }: LLMConfigurationProps) {
   const [selectedProvider, setSelectedProvider] = useState<LLMProvider | undefined>();
@@ -257,7 +268,7 @@ export function LLMConfiguration({ onConfigurationComplete, onSkip }: LLMConfigu
                               data-testid={`option-${provider.id}`}
                             >
                               <div className="flex items-center gap-3">
-                                <IconWrapper Icon={provider.icon} className={`w-4 h-4 ${provider.color}`} />
+                                {renderProviderIcon(provider.iconType, `w-4 h-4 ${provider.color}`)}
                                 <div>
                                   <div className="font-medium">{provider.name}</div>
                                 </div>
@@ -276,7 +287,7 @@ export function LLMConfiguration({ onConfigurationComplete, onSkip }: LLMConfigu
                   <Card className={`${selectedProviderInfo.bgColor} ${selectedProviderInfo.borderColor} border`}>
                     <CardContent className="p-4">
                       <div className="flex items-center gap-3">
-                        <IconWrapper Icon={selectedProviderInfo.icon} className={`w-6 h-6 ${selectedProviderInfo.color}`} />
+                        {renderProviderIcon(selectedProviderInfo.iconType, `w-6 h-6 ${selectedProviderInfo.color}`)}
                         <div>
                           <h3 className="font-semibold text-sm">{selectedProviderInfo.name}</h3>
                           <p className="text-xs text-muted-foreground">
