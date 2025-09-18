@@ -244,54 +244,40 @@ export function LLMConfiguration({ onConfigurationComplete, onSkip }: LLMConfigu
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
-                <FormField
-                  control={form.control}
-                  name="provider"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>AI Provider</FormLabel>
-                      <Select 
-                        onValueChange={field.onChange} 
-                        defaultValue={field.value}
-                        data-testid="select-llm-provider"
-                      >
-                        <FormControl>
-                          <SelectTrigger>
-                            <SelectValue placeholder="Select an AI provider" />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          {providers.map((provider) => (
-                            <SelectItem 
-                              key={provider.id} 
-                              value={provider.id}
-                              data-testid={`option-${provider.id}`}
-                            >
-                              <div className="flex items-center gap-3">
-                                {renderProviderIcon(provider.iconType, `w-4 h-4 ${provider.color}`)}
-                                <div>
-                                  <div className="font-medium">{provider.name}</div>
-                                </div>
-                              </div>
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+                <div className="space-y-2">
+                  <label className="text-sm font-medium">AI Provider</label>
+                  <Select 
+                    onValueChange={(value) => form.setValue('provider', value as any)}
+                    defaultValue={form.getValues('provider')}
+                    data-testid="select-llm-provider"
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select an AI provider" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="openai">OpenAI GPT-4</SelectItem>
+                      <SelectItem value="gemini">Google Gemini</SelectItem>
+                      <SelectItem value="xai">xAI Grok</SelectItem>
+                      <SelectItem value="groq">Groq Llama</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
 
                 {/* Provider Info Card */}
-                {selectedProviderInfo && (
-                  <Card className={`${selectedProviderInfo.bgColor} ${selectedProviderInfo.borderColor} border`}>
+                {watchedProvider && (
+                  <Card className="bg-blue-50 dark:bg-blue-950 border-blue-200 dark:border-blue-800 border">
                     <CardContent className="p-4">
                       <div className="flex items-center gap-3">
-                        {renderProviderIcon(selectedProviderInfo.iconType, `w-6 h-6 ${selectedProviderInfo.color}`)}
+                        <Brain className="w-6 h-6 text-blue-600" />
                         <div>
-                          <h3 className="font-semibold text-sm">{selectedProviderInfo.name}</h3>
+                          <h3 className="font-semibold text-sm">
+                            {watchedProvider === 'openai' && 'OpenAI GPT-4'}
+                            {watchedProvider === 'gemini' && 'Google Gemini'}
+                            {watchedProvider === 'xai' && 'xAI Grok'}
+                            {watchedProvider === 'groq' && 'Groq Llama'}
+                          </h3>
                           <p className="text-xs text-muted-foreground">
-                            {selectedProviderInfo.description}
+                            AI-powered data extraction from your Form 16 documents
                           </p>
                         </div>
                       </div>
