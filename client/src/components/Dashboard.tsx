@@ -1,8 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
-import { BarChart3, PieChart, TrendingUp, Calculator, Target, DollarSign } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { BarChart3, PieChart, TrendingUp, Calculator, Target, DollarSign, CheckCircle, TrendingDown, Receipt, HandCoins, Download } from 'lucide-react';
 import Chart, { ChartConfiguration, ChartTypeRegistry } from 'chart.js/auto';
 import type { TaxCalculation, ExtractedData, AdditionalInputs } from '@shared/schema';
+import { getIntelligentTaxSavingTips } from '@/lib/taxCalculation';
+import { generateTaxCalculationPDF } from '@/lib/pdfExport';
+import { TaxTips } from '@/components/TaxTips';
+import { TaxComparison } from '@/components/TaxComparison';
 
 interface DashboardProps {
   calculation: TaxCalculation;
@@ -16,6 +22,24 @@ export function Dashboard({ calculation, extractedData, additionalInputs }: Dash
   const taxChartRef = useRef<Chart | null>(null);
   const deductionChartRef = useRef<Chart | null>(null);
   const [chartsLoading, setChartsLoading] = useState(true);
+  const [isGeneratingPDF, setIsGeneratingPDF] = useState(false);
+  
+  const intelligentTaxTips = getIntelligentTaxSavingTips(extractedData, additionalInputs);
+
+  const handleExportPDF = async () => {
+    try {
+      setIsGeneratingPDF(true);
+      await generateTaxCalculationPDF({
+        calculation,
+        extractedData,
+        additionalInputs
+      });
+    } catch (error) {
+      console.error('Failed to generate PDF:', error);
+    } finally {
+      setIsGeneratingPDF(false);
+    }
+  };
 
   useEffect(() => {
     setChartsLoading(true);
@@ -411,6 +435,210 @@ export function Dashboard({ calculation, extractedData, additionalInputs }: Dash
         </div>
       </div>
 
+      {/* Detailed Tax Regime Comparison - Center Aligned */}
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-50 via-blue-50 to-purple-50 dark:from-slate-900 dark:via-blue-900 dark:to-purple-900 p-6 shadow-2xl border border-white/20 tax-result-animate-in mb-6">
+        <div className="absolute inset-0 bg-gradient-to-r from-blue-600/10 via-purple-600/10 to-indigo-600/10"></div>
+        <div className="relative">
+          <div className="text-center mb-4">
+            <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-r from-blue-600 to-purple-600 rounded-full mb-4 shadow-lg">
+              <BarChart3 className="w-8 h-8 text-white" />
+            </div>
+            <h2 className="text-3xl sm:text-4xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent mb-2">
+              Tax Regime Analysis
+            </h2>
+            <p className="text-gray-600 dark:text-gray-300 text-lg">
+              Smart comparison to maximize your savings
+            </p>
+          </div>
+          
+          {/* Visual Regime Comparison Cards */}
+          <div className="grid md:grid-cols-2 gap-6 mb-4 regime-comparison-slide max-w-6xl mx-auto">
+            {/* Old Regime - Stunning Card */}
+            <div className="relative group" data-testid="card-old-regime">
+              <div className="absolute inset-0 bg-gradient-to-r from-emerald-600 to-green-600 rounded-2xl opacity-75 group-hover:opacity-100 transition-opacity shadow-2xl"></div>
+              <div className="relative bg-white dark:bg-gray-900 rounded-2xl p-8 shadow-xl border border-gray-200 dark:border-gray-700 transition-transform group-hover:scale-105">
+                <div className="flex items-center justify-between mb-6">
+                  <div className="flex items-center space-x-3">
+                    <div className="w-12 h-12 bg-gradient-to-r from-emerald-500 to-green-500 rounded-full flex items-center justify-center shadow-lg">
+                      <CheckCircle className="w-6 h-6 text-white" />
+                    </div>
+                    <div>
+                      <h3 className="text-xl font-bold text-gray-900 dark:text-white">Old Regime</h3>
+                      <p className="text-sm text-emerald-600 font-medium">With Deductions</p>
+                    </div>
+                  </div>
+                  <div className="px-3 py-1 bg-emerald-100 dark:bg-emerald-900 text-emerald-700 dark:text-emerald-300 rounded-full text-sm font-medium">
+                    Traditional
+                  </div>
+                </div>
+                
+                <div className="space-y-6">
+                  <div className="bg-gray-50 dark:bg-gray-800 rounded-xl p-4 text-center">
+                    <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Taxable Income</p>
+                    <p className="text-2xl font-bold text-gray-900 dark:text-white" data-testid="text-old-taxable-income">
+                      {formatCurrency(calculation.oldRegime.taxableIncome)}
+                    </p>
+                  </div>
+                  
+                  <div className="bg-gray-50 dark:bg-gray-800 rounded-xl p-4 text-center">
+                    <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Tax Payable</p>
+                    <p className="text-2xl font-bold text-gray-900 dark:text-white" data-testid="text-old-tax-payable">
+                      {formatCurrency(calculation.oldRegime.taxPayable)}
+                    </p>
+                  </div>
+                  
+                  <div className={`rounded-xl p-4 ${
+                    calculation.oldRegime.isRefund 
+                      ? 'bg-gradient-to-r from-emerald-50 to-green-50 dark:from-emerald-900/20 dark:to-green-900/20 border border-emerald-200 dark:border-emerald-700' 
+                      : 'bg-gradient-to-r from-red-50 to-rose-50 dark:from-red-900/20 dark:to-rose-900/20 border border-red-200 dark:border-red-700'
+                  }`}>
+                    <div className="text-center">
+                      <div className="flex items-center justify-center space-x-2 mb-2">
+                        {calculation.oldRegime.isRefund ? 
+                          <TrendingUp className="w-5 h-5 text-emerald-600" /> : 
+                          <TrendingDown className="w-5 h-5 text-red-600" />
+                        }
+                        <span className="text-sm font-medium text-gray-700 dark:text-gray-300">Net Position</span>
+                      </div>
+                      <div className="text-center">
+                        <p className={`text-xl font-bold ${
+                          calculation.oldRegime.isRefund ? 'text-emerald-600' : 'text-red-600'
+                        }`} data-testid="text-old-after-tds">
+                          {formatCurrency(calculation.oldRegime.afterTDS)}
+                        </p>
+                        <p className="text-sm text-gray-600 dark:text-gray-400">
+                          {calculation.oldRegime.isRefund ? 'Refund Expected' : 'Tax Due'}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* New Regime - Stunning Card */}
+            <div className="relative group" data-testid="card-new-regime">
+              <div className="absolute inset-0 bg-gradient-to-r from-amber-600 to-orange-600 rounded-2xl opacity-75 group-hover:opacity-100 transition-opacity shadow-2xl"></div>
+              <div className="relative bg-white dark:bg-gray-900 rounded-2xl p-8 shadow-xl border border-gray-200 dark:border-gray-700 transition-transform group-hover:scale-105">
+                <div className="flex items-center justify-between mb-6">
+                  <div className="flex items-center space-x-3">
+                    <div className="w-12 h-12 bg-gradient-to-r from-amber-500 to-orange-500 rounded-full flex items-center justify-center shadow-lg">
+                      <Receipt className="w-6 h-6 text-white" />
+                    </div>
+                    <div>
+                      <h3 className="text-xl font-bold text-gray-900 dark:text-white">New Regime</h3>
+                      <p className="text-sm text-amber-600 font-medium">No Deductions</p>
+                    </div>
+                  </div>
+                  <div className="px-3 py-1 bg-amber-100 dark:bg-amber-900 text-amber-700 dark:text-amber-300 rounded-full text-sm font-medium">
+                    Simplified
+                  </div>
+                </div>
+                
+                <div className="space-y-6">
+                  <div className="bg-gray-50 dark:bg-gray-800 rounded-xl p-4 text-center">
+                    <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Taxable Income</p>
+                    <p className="text-2xl font-bold text-gray-900 dark:text-white" data-testid="text-new-taxable-income">
+                      {formatCurrency(calculation.newRegime.taxableIncome)}
+                    </p>
+                  </div>
+                  
+                  <div className="bg-gray-50 dark:bg-gray-800 rounded-xl p-4 text-center">
+                    <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Tax Payable</p>
+                    <p className="text-2xl font-bold text-gray-900 dark:text-white" data-testid="text-new-tax-payable">
+                      {formatCurrency(calculation.newRegime.taxPayable)}
+                    </p>
+                  </div>
+                  
+                  <div className={`rounded-xl p-4 ${
+                    calculation.newRegime.isRefund 
+                      ? 'bg-gradient-to-r from-emerald-50 to-green-50 dark:from-emerald-900/20 dark:to-green-900/20 border border-emerald-200 dark:border-emerald-700' 
+                      : 'bg-gradient-to-r from-red-50 to-rose-50 dark:from-red-900/20 dark:to-rose-900/20 border border-red-200 dark:border-red-700'
+                  }`}>
+                    <div className="text-center">
+                      <div className="flex items-center justify-center space-x-2 mb-2">
+                        {calculation.newRegime.isRefund ? 
+                          <TrendingUp className="w-5 h-5 text-emerald-600" /> : 
+                          <TrendingDown className="w-5 h-5 text-red-600" />
+                        }
+                        <span className="text-sm font-medium text-gray-700 dark:text-gray-300">Net Position</span>
+                      </div>
+                      <div className="text-center">
+                        <p className={`text-xl font-bold ${
+                          calculation.newRegime.isRefund ? 'text-emerald-600' : 'text-red-600'
+                        }`} data-testid="text-new-after-tds">
+                          {formatCurrency(calculation.newRegime.afterTDS)}
+                        </p>
+                        <p className="text-sm text-gray-600 dark:text-gray-400">
+                          {calculation.newRegime.isRefund ? 'Refund Expected' : 'Tax Due'}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Modern Recommendation Banner */}
+          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-blue-600 via-purple-600 to-indigo-600 p-4 text-white shadow-2xl" data-testid="recommendation-banner">
+            <div className="absolute inset-0 bg-gradient-to-r from-blue-600/90 via-purple-600/90 to-indigo-600/90"></div>
+            <div className="relative max-w-4xl mx-auto">
+              <div className="text-center mb-3">
+                <div className="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center backdrop-blur-sm mx-auto mb-4">
+                  <CheckCircle className="w-7 h-7 text-white" />
+                </div>
+                <h3 className="text-2xl font-bold text-white mb-2">
+                  Recommended: {calculation.recommendedRegime === 'old' ? 'Old Regime' : 'New Regime'}
+                </h3>
+                <p className="text-blue-100 mb-3">Optimal choice for maximum savings</p>
+                <div className="inline-block px-4 py-2 bg-white/20 rounded-full backdrop-blur-sm">
+                  <span className="text-white font-medium">Best Option</span>
+                </div>
+              </div>
+              <div className="flex flex-col items-center space-y-4">
+                <div className="flex items-center justify-center space-x-3">
+                  <div className="text-4xl font-bold text-white tax-savings-highlight">
+                    {formatCurrency(calculation.savings)}
+                  </div>
+                  <div className="text-blue-100">
+                    potential savings by choosing the {calculation.recommendedRegime === 'old' ? 'Old' : 'New'} regime
+                  </div>
+                </div>
+                
+                {/* Action Buttons */}
+                <div className="flex flex-col sm:flex-row items-center space-y-3 sm:space-y-0 sm:space-x-4">
+                  <TaxComparison
+                    currentExtractedData={extractedData}
+                    currentAdditionalInputs={additionalInputs}
+                    currentTaxCalculation={calculation}
+                  />
+                  
+                  <Button
+                    onClick={handleExportPDF}
+                    disabled={isGeneratingPDF}
+                    className="bg-white/20 hover:bg-white/30 text-white border-white/30 px-6 py-2 rounded-lg transition-all duration-300 hover:scale-105 backdrop-blur-sm"
+                    data-testid="button-export-pdf"
+                  >
+                    {isGeneratingPDF ? (
+                      <>
+                        <div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent mr-2"></div>
+                        Generating PDF...
+                      </>
+                    ) : (
+                      <>
+                        <Download className="w-4 h-4 mr-2" />
+                        Export PDF Report
+                      </>
+                    )}
+                  </Button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
       {/* Charts Section - Mobile Optimized Layout */}
       <div className="mobile-card-stack xl:grid xl:grid-cols-2 xl:gap-8">
         {/* Tax Comparison Chart - Mobile Optimized */}
@@ -564,6 +792,11 @@ export function Dashboard({ calculation, extractedData, additionalInputs }: Dash
             </p>
           </div>
         </div>
+      </div>
+
+      {/* Enhanced Tax Optimization Tips */}
+      <div className="mt-6">
+        <TaxTips tips={intelligentTaxTips} />
       </div>
     </div>
   );

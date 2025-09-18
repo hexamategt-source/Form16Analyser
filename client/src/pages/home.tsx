@@ -266,7 +266,7 @@ export default function Home() {
       </div>
 
       {/* Professional Main Content - Mobile Optimized */}
-      <main className="container-professional section-professional mobile-scroll-container">
+      <main className="container-professional mobile-scroll-container py-4 sm:py-6">
         {error && (
           <Alert className="mb-6 sm:mb-8 border-destructive/20 bg-destructive-light text-destructive shadow-sm mobile-slide-in p-4 sm:p-6">
             <AlertDescription className="text-destructive font-medium text-sm sm:text-base break-words">
