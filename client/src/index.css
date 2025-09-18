@@ -823,7 +823,7 @@
   
   /* Mobile Card Stack */
   .mobile-card-stack {
-    @apply space-y-3 sm:space-y-4;
+    @apply space-y-1 sm:space-y-2;
   }
   
   .mobile-card-stack > * {
